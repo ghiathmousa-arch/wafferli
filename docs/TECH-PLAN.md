@@ -89,15 +89,15 @@ wafferli/
 |  | `AdminProfile` | userId، adminRole (OWNER، STORES، ORDERS، VIEWER) محجوز للمستقبل |
 |  | `Device` | userId، deviceId، platform، pushToken، appVersion، lastSeenAt |
 |  | `Address` | userId، areaId، details، landmark، contactPhone، lat/lng (فارغة هلأ) |
-| المحلات | `Brand` | name، nameNormalized، logoUrl، categoryId، status (PENDING، ACTIVE، INACTIVE، SUSPENDED، CLOSED، UNDER\_REVIEW)، trusted، policyText، acceptedPayments |
+| المحلات | `Brand` | name، nameNormalized، logoUrl، categoryId، status (PENDING، ACTIVE، INACTIVE، SUSPENDED، CLOSED، UNDER\_REVIEW)، trusted، policyText، acceptedPayments، submittedAt (ناطر مراجعة الأدمن من هالوقت)، reviewNote |
 |  | `Branch` | brandId، address، areaId، phone، deliveryMode (ALL\_DAMASCUS، ZONES، PICKUP\_ONLY)، flatDeliveryFee، minOrder، deliveryPaused، manualClosedAt (وقت التسكير اليدوي، فاضي = مو مسكّر) |
 |  | `BranchHours` | branchId، weekday، opensAt، closesAt، isClosed |
 |  | `BranchDeliveryZone` | branchId، areaId، fee |
 |  | `StoreMember` | userId، brandId، role (OWNER، STAFF محجوز) |
-|  | `Invite` | tokenHash، createdById، expiresAt، usedAt |
+|  | `Invite` | tokenHash، createdById، expiresAt، usedAt، usedById، revokedAt، note |
 |  | `LoyaltyProgram` | brandId، everyN، rewardType (PERCENT، FREE\_DELIVERY)، percent، maxDiscount، active |
 | العروض | `Category`، `Area` | يديرهن الأدمن |
-|  | `Offer` | brandId، title، titleNormalized، description، imageUrl، kind (DISCOUNT، FIXED)، priceBefore، priceAfter، startsAt، endsAt، soldOut، reviewStatus (PENDING، APPROVED، REJECTED)، hidden |
+|  | `Offer` | brandId، title، titleNormalized، description، imageUrl، kind (DISCOUNT، FIXED)، priceBefore، priceAfter، startsAt، endsAt، soldOut، reviewStatus (PENDING، APPROVED، REJECTED)، reviewReason، reviewNote، hidden |
 |  | `OptionGroup` | brandId، name، required، minSelect، maxSelect (قابلة لإعادة الاستخدام) |
 |  | `OptionValue` | groupId، name، extraPrice |
 |  | `OfferOptionGroup` | offerId، groupId، sortOrder |
@@ -474,3 +474,5 @@ wafferli/
 | 2026-12-17 | مسار جديد `POST /auth/change-password` |
 | 2026-12-17 | التأكيد التلقائي بعد ساعتين. التصعيد بيضل 3 و7 و15 دقيقة |
 | 2026-12-17 | `pnpm audit` بيبلّغ بس لحد ما Prisma تنزّل التصليح |
+| 2026-12-17 | حقول المراجعة: `Brand.submittedAt` و`Brand.reviewNote` و`Offer.reviewReason` و`Offer.reviewNote` (لطلب التعديل والرفض مع السبب) |
+| 2026-12-17 | حقول الدعوة: `Invite.revokedAt` و`Invite.usedById` و`Invite.note` (للإلغاء ومعرفة مين استعملها) |

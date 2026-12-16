@@ -80,6 +80,11 @@ async function toErrorResponse(
   return fail(new ApiError("INTERNAL_ERROR", { requestId }));
 }
 
+/** For the query string; repeated names keep the last value. */
+export function parseQuery<S extends z.ZodType>(request: NextRequest, schema: S): z.output<S> {
+  return schema.parse(Object.fromEntries(request.nextUrl.searchParams));
+}
+
 export async function parseBody<S extends z.ZodType>(
   request: NextRequest,
   schema: S,

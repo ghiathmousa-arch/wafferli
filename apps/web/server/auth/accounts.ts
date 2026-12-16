@@ -1,5 +1,5 @@
 import { isBanned } from "@wafferli/core";
-import { getPrisma, Prisma, type User } from "@wafferli/db";
+import { getPrisma, type User } from "@wafferli/db";
 import type {
   AuthTokens,
   AuthUser,
@@ -8,6 +8,7 @@ import type {
   registerSchema,
 } from "@wafferli/shared";
 import type { z } from "zod";
+import { isUniqueViolation } from "@/server/db-errors";
 import { ApiError } from "@/server/http/api-error";
 import { alertAdmin } from "@/server/notify/telegram";
 import {
@@ -27,9 +28,6 @@ export function toAuthUser(user: User): AuthUser {
   return { id, firstName, phone, role, mustChangePassword };
 }
 
-const isUniqueViolation = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-
 export async function registerAccount(
   input: z.output<typeof registerSchema>,
   client: ClientInfo,
@@ -46,14 +44,26 @@ export async function registerAccount(
         // Conditional update: the same link cannot be used twice, even at the same moment.
         const now = new Date();
         const { count } = await tx.invite.updateMany({
-          where: { tokenHash: hashToken(inviteToken), usedAt: null, expiresAt: { gt: now } },
+          where: {
+            tokenHash: hashToken(inviteToken),
+            usedAt: null,
+            revokedAt: null,
+            expiresAt: { gt: now },
+          },
           data: { usedAt: now },
         });
         if (count !== 1) throw new ApiError("INVITE_INVALID");
       }
-      return tx.user.create({
+      const user = await tx.user.create({
         data: { firstName, phone, passwordHash, role: inviteToken ? "STORE_OWNER" : "CUSTOMER" },
       });
+      if (inviteToken) {
+        await tx.invite.update({
+          where: { tokenHash: hashToken(inviteToken) },
+          data: { usedById: user.id },
+        });
+      }
+      return user;
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw new ApiError("PHONE_TAKEN");
