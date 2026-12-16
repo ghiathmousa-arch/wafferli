@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword, verifyPassword } from "./password";
 import { hashToken, randomToken, signAccessToken, verifyAccessToken } from "./tokens";
 
+const CUSTOMER = { userId: "u1", role: "CUSTOMER" } as const;
 const SECRET = "test-secret-that-is-at-least-32-characters";
 beforeEach(() => void vi.stubEnv("JWT_SECRET", SECRET));
 afterEach(() => {
@@ -27,9 +28,9 @@ describe("passwords", () => {
 describe("access tokens", () => {
   it("works for 15 minutes", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-17T10:00:00Z") });
-    const token = await signAccessToken("u1");
+    const token = await signAccessToken(CUSTOMER);
     vi.setSystemTime(new Date("2026-12-17T10:14:59Z"));
-    expect(await verifyAccessToken(token)).toBe("u1");
+    expect(await verifyAccessToken(token)).toEqual(CUSTOMER);
     vi.setSystemTime(new Date("2026-12-17T10:15:01Z"));
     expect(await verifyAccessToken(token)).toBeNull();
   });
@@ -44,7 +45,7 @@ describe("access tokens", () => {
     const eternal = await jwt().setIssuer("wafferli").sign(key(SECRET));
     const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
     const unsigned = `${encode({ alg: "none" })}.${encode({ sub: "u1", iss: "wafferli", exp: 9e9 })}.`;
-    const [header, , signature] = (await signAccessToken("u1")).split(".");
+    const [header, , signature] = (await signAccessToken(CUSTOMER)).split(".");
     const changed = `${header}.${encode({ sub: "admin", iss: "wafferli", exp: 9e9 })}.${signature}`;
     for (const token of [foreign, eternal, unsigned, changed, "", "abc"]) {
       expect(await verifyAccessToken(token)).toBeNull();
@@ -53,7 +54,7 @@ describe("access tokens", () => {
 
   it.each(["", "short"])("fails clearly when JWT_SECRET is %j", async (secret) => {
     vi.stubEnv("JWT_SECRET", secret);
-    await expect(async () => signAccessToken("u1")).rejects.toThrow("JWT_SECRET");
+    await expect(async () => signAccessToken(CUSTOMER)).rejects.toThrow("JWT_SECRET");
   });
 });
 

@@ -164,7 +164,7 @@ export async function changePassword(
       data: { passwordHash, mustChangePassword: false },
     });
     await revokeUserSessions(userId, tx);
-    return { user, tokens: await createSession({ userId, ...client }, tx) };
+    return { user, tokens: await createSession({ userId, role: user.role, ...client }, tx) };
   });
 }
 

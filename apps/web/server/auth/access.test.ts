@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 const call = async (userId: string, init: { method?: string; cookie?: boolean } = {}) => {
-  const token = await signAccessToken(userId);
+  const token = await signAccessToken({ userId, role: "CUSTOMER" });
   const request = new NextRequest("http://localhost/api/v1/me/orders/order-a", {
     method: init.method ?? "GET",
     headers: { host: "localhost" },
