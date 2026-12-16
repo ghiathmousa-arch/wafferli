@@ -1,4 +1,5 @@
 // Pure business logic: no I/O, no database, no framework imports.
+export * from "./app-version";
 export * from "./arabic";
 export * from "./cart";
 export * from "./invoice";

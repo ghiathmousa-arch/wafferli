@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getOpenOrderLimit, isNewCustomer, isSharedDevice, suggestBan } from "./trust";
+import { getOpenOrderLimit, isNewCustomer, isSharedDevice, suggestBan, isBanned } from "./trust";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, n));
 
@@ -50,5 +50,20 @@ describe("isSharedDevice", () => {
   it("needs two different accounts", () => {
     expect(isSharedDevice(["a", "a"])).toBe(false);
     expect(isSharedDevice(["a", "b"])).toBe(true);
+  });
+});
+
+describe("isBanned", () => {
+  const now = new Date("2026-12-17T12:00:00Z");
+  const later = new Date("2026-12-17T12:00:01Z");
+  it.each([
+    ["ACTIVE", null, false],
+    ["BANNED", null, true],
+    ["BANNED", now, true],
+    ["BANNED_TEMP", later, true],
+    ["BANNED_TEMP", now, false],
+    ["BANNED_TEMP", null, true],
+  ] as const)("%s until %s: %s", (status, bannedUntil, expected) => {
+    expect(isBanned({ status, bannedUntil }, now)).toBe(expected);
   });
 });
