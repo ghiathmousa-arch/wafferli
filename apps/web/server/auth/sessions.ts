@@ -1,6 +1,6 @@
 import { isBanned } from "@wafferli/core";
 import { getPrisma, type Prisma } from "@wafferli/db";
-import type { AuthTokens } from "@wafferli/shared";
+import type { AuthTokens, UserRole } from "@wafferli/shared";
 import { ApiError } from "@/server/http/api-error";
 import {
   hashToken,
@@ -39,11 +39,11 @@ async function insertSession(
 }
 
 export async function createSession(
-  owner: SessionOwner,
+  owner: SessionOwner & { role: UserRole },
   db: Prisma.TransactionClient = getPrisma(),
 ): Promise<AuthTokens> {
   // Signed first: a missing JWT_SECRET must not leave a session behind.
-  const tokens = { accessToken: await signAccessToken(owner.userId), refreshToken: randomToken() };
+  const tokens = { accessToken: await signAccessToken(owner), refreshToken: randomToken() };
   await insertSession(db, owner, tokens.refreshToken);
   return tokens;
 }
@@ -51,7 +51,7 @@ export async function createSession(
 const findSession = (refreshToken: string) =>
   getPrisma().session.findUnique({
     where: { refreshTokenHash: hashToken(refreshToken) },
-    include: { user: { select: { status: true, bannedUntil: true, deletedAt: true } } },
+    include: { user: { select: { role: true, status: true, bannedUntil: true, deletedAt: true } } },
   });
 type StoredSession = NonNullable<Awaited<ReturnType<typeof findSession>>>;
 
@@ -73,7 +73,10 @@ export async function rotateSession(refreshToken: string): Promise<Rotation> {
 
   const rotatedAt = new Date();
   const tokens = {
-    accessToken: await signAccessToken(session.userId, rotatedAt),
+    accessToken: await signAccessToken(
+      { userId: session.userId, role: session.user.role },
+      rotatedAt,
+    ),
     refreshToken: nextRefreshToken(refreshToken),
   };
   const won = await getPrisma().$transaction(async (tx) => {
@@ -114,7 +117,10 @@ async function repeatRotation(
     if (!session) return refuseReuse(used);
     if (!session.revokedAt) {
       await assertUsable(session);
-      const accessToken = await signAccessToken(session.userId, rotatedAt);
+      const accessToken = await signAccessToken(
+        { userId: session.userId, role: session.user.role },
+        rotatedAt,
+      );
       return { userId: session.userId, tokens: { accessToken, refreshToken: token } };
     }
     rotatedAt = session.revokedAt;

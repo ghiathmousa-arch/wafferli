@@ -1,5 +1,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { ROLES, type UserRole } from "@wafferli/shared";
 import { jwtVerify, SignJWT } from "jose";
+import { z } from "zod";
 
 export const ACCESS_TOKEN_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_SECONDS = 30 * 24 * 60 * 60;
@@ -15,13 +17,24 @@ function getSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
+export interface AccessClaims {
+  userId: string;
+  role: UserRole;
+}
+
+const claimsSchema = z.object({ sub: z.string().min(1), role: z.enum(ROLES) });
+
 /**
- * Carries only the user id. Role and ban status are read from the database on
- * every request. The same user and time always give the same token.
+ * The role only tells proxy.ts which page to open. The API reads role and ban
+ * status from the database on every request. The same input and time always
+ * give the same token.
  */
-export function signAccessToken(userId: string, issuedAt: Date = new Date()): Promise<string> {
+export function signAccessToken(
+  { userId, role }: AccessClaims,
+  issuedAt: Date = new Date(),
+): Promise<string> {
   const seconds = Math.floor(issuedAt.getTime() / 1000);
-  return new SignJWT()
+  return new SignJWT({ role })
     .setProtectedHeader({ alg: ALGORITHM })
     .setSubject(userId)
     .setIssuer(ISSUER)
@@ -30,8 +43,8 @@ export function signAccessToken(userId: string, issuedAt: Date = new Date()): Pr
     .sign(getSecret());
 }
 
-/** The user id, or null when the token is invalid or expired. */
-export async function verifyAccessToken(token: string): Promise<string | null> {
+/** Who the token belongs to, or null when the token is invalid or expired. */
+export async function verifyAccessToken(token: string): Promise<AccessClaims | null> {
   const secret = getSecret();
   try {
     const { payload } = await jwtVerify(token, secret, {
@@ -39,7 +52,8 @@ export async function verifyAccessToken(token: string): Promise<string | null> {
       algorithms: [ALGORITHM],
       requiredClaims: ["sub", "exp"],
     });
-    return payload.sub ?? null;
+    const { sub, role } = claimsSchema.parse(payload);
+    return { userId: sub, role };
   } catch {
     return null;
   }

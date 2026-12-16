@@ -10,6 +10,7 @@ export const ERRORS = {
   NOT_FOUND: { status: 404, message: "ما لقينا يلي عم تدوّر عليه" },
   RATE_LIMITED: { status: 429, message: "حاولت كتير، استنى شوي وجرّب مرة تانية" },
   APP_UPDATE_REQUIRED: { status: 426, message: "لازم تحدّث التطبيق حتى تكمّل" },
+  ORIGIN_NOT_ALLOWED: { status: 403, message: "الطلب مو مسموح من هالموقع" },
   INTERNAL_ERROR: { status: 500, message: "صار خطأ عنا، جرّب مرة تانية" },
   SERVICE_UNAVAILABLE: { status: 503, message: "الخدمة مو متاحة هلأ، جرّب بعد شوي" },
 

@@ -30,8 +30,9 @@ export async function requireAuth(
   const token = bearer ?? request.cookies.get(ACCESS_COOKIE)?.value;
   if (!token) throw new ApiError("UNAUTHENTICATED");
 
-  const userId = await verifyAccessToken(token);
-  if (!userId) throw new ApiError("SESSION_EXPIRED");
+  const claims = await verifyAccessToken(token);
+  if (!claims) throw new ApiError("SESSION_EXPIRED");
+  const { userId } = claims;
   if (!bearer && !SAFE_METHODS.has(request.method)) assertCsrf(request);
 
   const user = await getPrisma().user.findUnique({

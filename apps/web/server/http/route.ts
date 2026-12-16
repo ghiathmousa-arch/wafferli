@@ -3,6 +3,7 @@ import { isOlderVersion } from "@wafferli/core";
 import { APP_VERSION_HEADER, REQUEST_ID_HEADER } from "@wafferli/shared";
 import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { refuseForeignOrigin } from "@/server/auth/csrf";
 import { logError } from "@/server/errors/log-error";
 import { getSetting } from "@/server/settings";
 import { ApiError } from "./api-error";
@@ -31,6 +32,7 @@ export function route<C = unknown>(handler: RouteHandler<C>) {
 
     let response: NextResponse;
     try {
+      refuseForeignOrigin(request);
       await assertSupportedApp(request);
       response = await handler(request, context, { requestId });
     } catch (error) {
