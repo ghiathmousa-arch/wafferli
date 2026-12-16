@@ -20,6 +20,19 @@ export const phoneSchema = z
   .transform(normalizePhone)
   .pipe(z.string().regex(/^09\d{8}$/, "رقم الموبايل لازم يكون متل 09xxxxxxxx"));
 
+/** A store may give a landline too, like 0111234567. */
+export const storePhoneSchema = z
+  .string()
+  .max(40)
+  .transform(normalizePhone)
+  .pipe(z.string().regex(/^0\d{8,9}$/, "رقم التلفون غلط"));
+
+/** Whole new Syrian lira. The upper limit only catches typing mistakes. */
+export const moneySchema = z
+  .int("المبلغ لازم يكون رقم بلا فواصل")
+  .min(0, "المبلغ ما بيكون أقل من صفر")
+  .max(10_000_000, "المبلغ كبير كتير");
+
 /** The upper limit stops huge inputs from tying up the password hash. */
 export const passwordSchema = z
   .string()
@@ -37,6 +50,10 @@ export const lineSchema = (min: number, max: number, missing = "في خانة ف
     .max(max * 4)
     .transform((text) => text.replace(/\s+/g, " ").trim())
     .pipe(z.string().min(min, missing).max(max, `النص أطول من ${max} حرف`));
+
+/** Several lines of text. */
+export const textSchema = (min: number, max: number, missing = "في خانة فاضية") =>
+  z.string(missing).trim().min(min, missing).max(max, `النص أطول من ${max} حرف`);
 
 /** Order notes and reason notes. */
 export const noteSchema = z.string().trim().max(300, "النص أطول من 300 حرف");

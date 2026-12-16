@@ -32,6 +32,12 @@ export const ERRORS = {
   NAME_TAKEN: { status: 409, message: "هالاسم موجود من قبل" },
   IN_USE: { status: 409, message: "ما بينحذف لأنو مستعمل، فيك توقّفه" },
 
+  // Stores
+  STORE_NOT_SET_UP: { status: 409, message: "كمّل معلومات محلك أول" },
+  STORE_ALREADY_EXISTS: { status: 409, message: "عندك محل مسجّل من قبل" },
+  STORE_NOT_EDITABLE: { status: 409, message: "ما فيك تعدّل هالمعلومات هلأ، تواصل معنا" },
+  SETUP_INCOMPLETE: { status: 409, message: "في خطوات ناقصة قبل ما تبعت الطلب" },
+
   // Cart
   CART_EMPTY: { status: 400, message: "سلتك فاضية" },
   CART_MIXED_STORES: { status: 400, message: "كل طلب لازم يكون من محل واحد" },
