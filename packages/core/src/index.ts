@@ -4,6 +4,7 @@ export * from "./arabic";
 export * from "./cart";
 export * from "./invoice";
 export * from "./loyalty";
+export * from "./offer-rules";
 export * from "./open-hours";
 export * from "./order-status";
 export * from "./placement";

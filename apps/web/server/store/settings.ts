@@ -7,14 +7,12 @@ import type {
   updateStoreSchema,
 } from "@wafferli/shared";
 import type { z } from "zod";
-import { ApiError } from "@/server/http/api-error";
+import { ApiError, invalidField } from "@/server/http/api-error";
 import { alertAdmin } from "@/server/notify/telegram";
+import { assertOwnImage } from "@/server/uploads/cloudinary";
 import type { CurrentStore } from "./current-store";
 
 type Tx = Prisma.TransactionClient;
-
-const invalidField = (field: string, message: string) =>
-  new ApiError("VALIDATION_ERROR", { fields: { [field]: [message] } });
 
 async function assertCategory(tx: Tx, id: string): Promise<void> {
   const category = await tx.category.findFirst({ where: { id, active: true } });
@@ -111,7 +109,8 @@ export async function updateStore(
   { brand, branch }: CurrentStore,
   input: z.output<typeof updateStoreSchema>,
 ): Promise<void> {
-  const { name, categoryId, policyText, ...branchInput } = input;
+  const { name, categoryId, policyText, logoUrl, ...branchInput } = input;
+  if (logoUrl && logoUrl !== brand.logoUrl) assertOwnImage(logoUrl, brand.id);
   // The form may send every field back, so only real changes count.
   const identity = {
     ...(name !== undefined && name !== brand.name
@@ -133,8 +132,8 @@ export async function updateStore(
       });
       if (count === 0) throw new ApiError("STORE_NOT_EDITABLE");
     }
-    if (policyText !== undefined) {
-      await tx.brand.update({ where: { id: brand.id }, data: { policyText } });
+    if (policyText !== undefined || logoUrl !== undefined) {
+      await tx.brand.update({ where: { id: brand.id }, data: { policyText, logoUrl } });
     }
     await tx.branch.update({ where: { id: branch.id }, data: branchInput });
   });

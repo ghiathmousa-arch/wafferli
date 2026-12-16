@@ -21,6 +21,8 @@ export const updateStoreSchema = z
     minOrder: moneySchema,
     policyText: textSchema(5, 1000, "اكتب سياسة التبديل"),
     deliveryPaused: z.boolean(),
+    /** Uploaded like an offer image; null removes it. */
+    logoUrl: z.url().max(500).nullable(),
   })
   .partial()
   .refine((input) => Object.keys(input).length > 0, "ما في شي يتغيّر");
