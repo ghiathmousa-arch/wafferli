@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "وفرلي",
+    "slug": "wafferli",
+    "version": "0.1.0",
+    "platforms": ["android"],
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "wafferli",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.wafferli.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#208AEF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-secure-store",
+      "expo-image",
+      ["expo-localization", { "supportsRTL": true, "forcesRTL": true }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

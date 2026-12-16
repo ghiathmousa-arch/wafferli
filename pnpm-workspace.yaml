@@ -29,3 +29,5 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-x64-msvc@16.5.2"
   - eslint-config-next@16.5.2
   - next@16.5.2
+  - expo-notifications@58.1.12
+  - expo-updates@58.0.24
