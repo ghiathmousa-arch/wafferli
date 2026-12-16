@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DayHours, isAcceptingOrders, isWithinOpenHours } from "./open-hours";
+import { getOpenState, type DayHours, isAcceptingOrders, isWithinOpenHours } from "./open-hours";
 
 // Damascus is UTC+3 all year. 2026-12-13 is a Sunday, so December (13 + n) is weekday n.
 const at = (date: string) => new Date(`2026-12-${date}:00+03:00`);
@@ -114,4 +114,22 @@ describe("isAcceptingOrders", () => {
     expect(accepting("15T12:00", "14T14:00", closedTuesday)).toBe(false);
     expect(accepting("16T11:00", "14T14:00", closedTuesday)).toBe(true);
   });
+});
+
+it("says why a store is closed", () => {
+  const hours = [1, 2].map((weekday) => ({
+    weekday,
+    opensAt: "11:00",
+    closesAt: "02:00",
+    isClosed: false,
+  }));
+  const at = (iso: string) => new Date(`${iso}+03:00`);
+  const monday = { brandStatus: "ACTIVE" as const, hours, manualClosedAt: null };
+  const noon = at("2026-12-21T12:00:00");
+  expect(getOpenState({ ...monday, now: noon })).toBe("OPEN");
+  expect(getOpenState({ ...monday, now: at("2026-12-21T10:00:00") })).toBe("OUTSIDE_HOURS");
+  expect(getOpenState({ ...monday, brandStatus: "SUSPENDED", now: noon })).toBe("STORE_INACTIVE");
+  const closed = { ...monday, manualClosedAt: noon };
+  expect(getOpenState({ ...closed, now: at("2026-12-22T01:00:00") })).toBe("CLOSED_MANUALLY");
+  expect(getOpenState({ ...closed, now: at("2026-12-22T11:00:00") })).toBe("OPEN");
 });

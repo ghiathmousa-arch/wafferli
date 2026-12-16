@@ -1,8 +1,14 @@
-import { createOfferSchema } from "@wafferli/shared";
+import { createOfferSchema, storeOffersQuerySchema } from "@wafferli/shared";
 import { ok } from "@/server/http/respond";
-import { parseBody, route } from "@/server/http/route";
+import { parseBody, parseQuery, route } from "@/server/http/route";
 import { requireStore } from "@/server/store/current-store";
-import { createOffer } from "@/server/store/offers";
+import { createOffer, listOffers } from "@/server/store/offers";
+
+export const GET = route(async (request) => {
+  const { brand } = await requireStore(request);
+  const { offers, meta } = await listOffers(brand.id, parseQuery(request, storeOffersQuerySchema));
+  return ok(offers, { meta });
+});
 
 export const POST = route(async (request) => {
   const { brand } = await requireStore(request);

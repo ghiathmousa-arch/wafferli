@@ -1,3 +1,5 @@
+import { assertInteger } from "./assert";
+
 /** What customers see and admins approve. Availability (sold out, hidden) is not part of it. */
 export interface OfferContent {
   title: string;
@@ -71,4 +73,52 @@ export function checkOptionGroup(group: {
   if (group.minSelect > group.maxSelect) return "MIN_ABOVE_MAX";
   if (group.maxSelect > group.valueCount) return "MAX_ABOVE_VALUES";
   return null;
+}
+
+export const OFFER_STATES = [
+  "PENDING",
+  "REJECTED",
+  "HIDDEN",
+  "EXPIRED",
+  "SOLD_OUT",
+  "SCHEDULED",
+  "LIVE",
+] as const;
+export type OfferState = (typeof OFFER_STATES)[number];
+
+/** The one label a store sees on its offer. Only LIVE offers can be ordered. */
+export function offerState(
+  offer: {
+    reviewStatus: "PENDING" | "APPROVED" | "REJECTED";
+    hidden: boolean;
+    soldOut: boolean;
+    startsAt: Date;
+    endsAt: Date | null;
+  },
+  now: Date,
+): OfferState {
+  if (offer.reviewStatus !== "APPROVED") return offer.reviewStatus;
+  if (offer.hidden) return "HIDDEN";
+  if (offer.endsAt !== null && now >= offer.endsAt) return "EXPIRED";
+  if (offer.soldOut) return "SOLD_OUT";
+  return now < offer.startsAt ? "SCHEDULED" : "LIVE";
+}
+
+export interface OfferPrices {
+  priceBefore: number | null;
+  priceAfter: number;
+}
+
+/**
+ * Moves both prices by the same percentage, rounding down, so a discount stays
+ * the discount it was. Returns null when the result would not be a valid offer,
+ * which happens only to very small prices.
+ */
+export function changePrices(prices: OfferPrices, percent: number): OfferPrices | null {
+  assertInteger(percent, "percent", -99);
+  const change = (price: number) => Math.floor((price * (100 + percent)) / 100);
+  const priceBefore = prices.priceBefore === null ? null : change(prices.priceBefore);
+  const priceAfter = change(prices.priceAfter);
+  if (priceAfter < 1 || (priceBefore !== null && priceBefore <= priceAfter)) return null;
+  return { priceBefore, priceAfter };
 }
