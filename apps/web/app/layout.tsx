@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import { Geist_Mono, Cairo } from "next/font/google";
 import { DirectionProvider } from "@/components/ui/direction";
 import "./globals.css";
 
-const notoSansArabic = Noto_Sans_Arabic({
+const cairo = Cairo({
   variable: "--font-sans",
-  subsets: ["arabic"],
+  subsets: ["arabic", "latin"],
+  fallback: ["Noto Sans Arabic", "Tahoma", "system-ui", "sans-serif"],
 });
 
 const geistMono = Geist_Mono({
@@ -26,7 +27,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${notoSansArabic.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${cairo.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <DirectionProvider direction="rtl">{children}</DirectionProvider>

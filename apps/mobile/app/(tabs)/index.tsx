@@ -17,12 +17,12 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: insets.top }}>
+    <ScrollView className="flex-1 bg-brand-50" contentContainerStyle={{ paddingTop: insets.top }}>
       <View className="gap-4 p-6">
-        <Text weight="bold" className="text-3xl text-emerald-700">
+        <Text weight="bold" className="text-h2 text-brand-500">
           أهلاً بوفرلي
         </Text>
-        <Text className="text-base text-neutral-700">
+        <Text className="text-body text-ink">
           شاشة تجربة: العربي من اليمين لليسار، والمربعات لازم تبلّش برقم ١ من اليمين.
         </Text>
 
@@ -30,9 +30,9 @@ export default function HomeScreen() {
           {["١", "٢", "٣"].map((n) => (
             <View
               key={n}
-              className="h-16 flex-1 items-center justify-center rounded-xl bg-emerald-100"
+              className="h-16 flex-1 items-center justify-center rounded-md bg-brand-100"
             >
-              <Text weight="bold" className="text-xl text-emerald-800">
+              <Text weight="bold" className="text-price text-brand-700">
                 {n}
               </Text>
             </View>
@@ -40,11 +40,11 @@ export default function HomeScreen() {
         </View>
 
         {CHECKS.map(({ label, value }) => (
-          <View key={label} className="border-s-4 border-emerald-600 bg-neutral-100 p-3 ps-4">
-            <Text weight="medium" className="text-sm text-neutral-500">
+          <View key={label} className="border-s-4 border-brand-500 bg-surface p-3 ps-4">
+            <Text weight="medium" className="text-body-sm text-ink-muted">
               {label}
             </Text>
-            <Text className="text-base text-neutral-900">{value}</Text>
+            <Text className="text-body text-ink">{value}</Text>
           </View>
         ))}
       </View>
