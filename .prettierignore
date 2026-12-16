@@ -1,0 +1,9 @@
+node_modules
+.next
+.turbo
+generated
+coverage
+pnpm-lock.yaml
+docs
+AGENTS.md
+CLAUDE.md

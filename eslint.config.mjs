@@ -1,18 +1,8 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+// Used by packages/*. apps/web has its own Next.js config.
+export default defineConfig([
+  globalIgnores(["**/node_modules/**", "**/generated/**", "**/coverage/**", "apps/**"]),
+  ...tseslint.configs.recommended,
 ]);
-
-export default eslintConfig;

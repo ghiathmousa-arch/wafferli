@@ -1,0 +1,11 @@
+// Placeholder. The full schema (docs/TECH-PLAN.md) and first migration come in Phase 1.1.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// Prisma 7: the connection URL lives in prisma.config.ts, not here.
+datasource db {
+  provider = "postgresql"
+}
