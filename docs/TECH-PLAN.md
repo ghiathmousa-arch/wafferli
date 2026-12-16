@@ -198,8 +198,8 @@ wafferli/
 | `/api/v1/auth` | `POST /register`، `POST /login`، `POST /refresh`، `POST /logout`، `POST /change-password` | الكل |
 | `/api/v1/public` | `GET /home`، `GET /offers?category&cursor`، `GET /offers/:id`، `GET /stores`، `GET /stores/:id`، `GET /search?q`، `GET /areas`، `GET /categories`، `GET /app-version` | بدون تسجيل (التصفّح مفتوح) |
 | `/api/v1/me` | `POST /orders`، `GET /orders`، `GET /orders/:id`، `POST /orders/:id/cancel`، `POST /orders/:id/confirm`، `POST /orders/:id/complaint`، `POST /orders/:id/rating`، \`POST | DELETE /follows/:storeId` ،  `/addresses` ،  `/notification-prefs` ،  `PUT /push-token\` |
-| `/api/v1/store` | `GET /dashboard`، `GET /orders?status`، `POST /orders/:id/transition`، `/offers` (CRUD)، `POST /offers/:id/sold-out`، `POST /offers/bulk-price`، `/option-groups`، `/settings`، `/hours`، `/zones`، `/loyalty`، `POST /uploads/sign`، `PUT /push-subscription`، `POST /open-state` | صاحب المحل |
-| `/api/v1/admin` | `/stores`، `/invites`، `/offers/review`، `/orders/live`، `/complaints`، `/customers`، `/categories`، `/areas`، `/daily-features`، `/broadcast-candidates`، `POST /broadcast`، `/settings`، `/errors`، `/stats` | الأدمن |
+| `/api/v1/store` | `GET /dashboard`، `GET /orders?status`، `POST /orders/:id/transition`، `/offers` (CRUD)، `POST /offers/:id/sold-out`، `POST /offers/bulk-price`، `/option-groups`، `/settings`، `/hours`، `/zones`، `POST /submit`، `/loyalty`، `POST /uploads/sign`، `PUT /push-subscription`، `POST /open-state` | صاحب المحل |
+| `/api/v1/admin` | `/stores`، `POST /stores/:id/review`، `/invites`، `/offers/review`، `POST /offers/:id/review`، `/orders/live`، `/complaints`، `/customers`، `/categories`، `/areas`، `/daily-features`، `/broadcast-candidates`، `POST /broadcast`، `/settings`، `/errors`، `/stats` | الأدمن |
 | `/api/v1/jobs` | `POST /escalation`، `POST /auto-confirm`، `POST /daily-feature` | QStash فقط (توقيع إجباري) |
 | `/api/v1/telemetry` | `POST /events`، `POST /errors` | التطبيق (دفعات صغيرة) |
 
@@ -477,3 +477,5 @@ wafferli/
 | 2026-12-17 | حقول المراجعة: `Brand.submittedAt` و`Brand.reviewNote` و`Offer.reviewReason` و`Offer.reviewNote` (لطلب التعديل والرفض مع السبب) |
 | 2026-12-17 | حقول الدعوة: `Invite.revokedAt` و`Invite.usedById` و`Invite.note` (للإلغاء ومعرفة مين استعملها) |
 | 2026-12-17 | صور المحلات بمجلد `wafferli/stores/<رقم المحل>`، وكل توقيع لصورة وحدة وما بيكتب فوق صورة موجودة |
+| 2026-12-17 | مسارات جديدة: `POST /store/submit` (طلب الموافقة) و`POST /admin/stores/:id/review` و`POST /admin/offers/:id/review` |
+| 2026-12-17 | `POST /store/offers/bulk-price` بيرجّع معاينة أول، والتطبيق بدّه `version` تبعها |

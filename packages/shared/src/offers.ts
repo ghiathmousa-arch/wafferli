@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { idSchema, lineSchema, moneySchema, textSchema } from "./fields";
+import { pageSchema } from "./paging";
 
 export const OFFER_KINDS = ["DISCOUNT", "FIXED"] as const;
 
@@ -46,6 +47,39 @@ export const updateOfferSchema = z
   .partial()
   .refine((input) => Object.keys(input).length > 0, "ما في شي يتغيّر");
 
+/** Must match OFFER_STATES in packages/core; checked by a test in packages/db. */
+export const OFFER_STATE_FILTERS = [
+  "PENDING",
+  "REJECTED",
+  "HIDDEN",
+  "EXPIRED",
+  "SOLD_OUT",
+  "SCHEDULED",
+  "LIVE",
+] as const;
+
+export const storeOffersQuerySchema = pageSchema.extend({
+  state: z.enum(OFFER_STATE_FILTERS).optional(),
+});
+
+export const soldOutSchema = z.object({ soldOut: z.boolean() });
+
+/**
+ * Without `version` the answer is a preview and nothing changes. Send the
+ * preview's `version` back to apply it: a second click, or a price that changed
+ * meanwhile, is then refused instead of being added on top.
+ */
+export const bulkPriceSchema = z.object({
+  percent: z
+    .int("النسبة لازم تكون رقم بلا فواصل")
+    .min(-90, "أكتر تخفيض 90%")
+    .max(200, "أكتر زيادة 200%")
+    .refine((percent) => percent !== 0, "اكتب النسبة"),
+  /** Left out = every offer of the store. */
+  offerIds: z.array(idSchema).min(1, "اختار عرض واحد على الأقل").max(500).optional(),
+  version: z.string().max(100).optional(),
+});
+
 const optionValueSchema = z.object({
   /** Keep the id of a value that already exists; leave it out for a new one. */
   id: idSchema.optional(),
@@ -85,6 +119,7 @@ export interface SignedUpload {
   maxBytes: number;
 }
 
+export type BulkPriceInput = z.input<typeof bulkPriceSchema>;
 export type CreateOfferInput = z.input<typeof createOfferSchema>;
 export type UpdateOfferInput = z.input<typeof updateOfferSchema>;
 export type OptionGroupInput = z.input<typeof optionGroupSchema>;

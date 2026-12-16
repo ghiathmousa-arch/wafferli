@@ -68,25 +68,33 @@ export function isWithinOpenHours(hours: readonly DayHours[], now: Date): boolea
   return findShiftDay(hours, now) !== null;
 }
 
-/**
- * Is the store taking orders right now?
- *
- * `manualClosedAt` is when the owner switched the store off (null = not off).
- * The switch resets by itself when the next day's shift starts. Closing after
- * midnight, during a shift that started yesterday, belongs to yesterday.
- */
-export function isAcceptingOrders(input: {
+/** Why a store takes orders or not. Only OPEN takes orders. */
+export type OpenState = "OPEN" | "CLOSED_MANUALLY" | "OUTSIDE_HOURS" | "STORE_INACTIVE";
+
+export interface OpenStateInput {
   brandStatus: BrandStatus;
   hours: readonly DayHours[];
   manualClosedAt: Date | null;
   now: Date;
-}): boolean {
-  if (input.brandStatus !== "ACTIVE") return false;
+}
+
+/**
+ * `manualClosedAt` is when the owner switched the store off (null = not off).
+ * The switch resets by itself when the next day's shift starts. Closing after
+ * midnight, during a shift that started yesterday, belongs to yesterday.
+ */
+export function getOpenState(input: OpenStateInput): OpenState {
+  if (input.brandStatus !== "ACTIVE") return "STORE_INACTIVE";
   const shiftDay = findShiftDay(input.hours, input.now);
-  if (shiftDay === null) return false;
-  if (input.manualClosedAt === null) return true;
+  if (shiftDay === null) return "OUTSIDE_HOURS";
+  if (input.manualClosedAt === null) return "OPEN";
 
   const closedDay =
     findShiftDay(input.hours, input.manualClosedAt) ?? toDamascus(input.manualClosedAt).day;
-  return shiftDay > closedDay;
+  return shiftDay > closedDay ? "OPEN" : "CLOSED_MANUALLY";
+}
+
+/** Is the store taking orders right now? */
+export function isAcceptingOrders(input: OpenStateInput): boolean {
+  return getOpenState(input) === "OPEN";
 }

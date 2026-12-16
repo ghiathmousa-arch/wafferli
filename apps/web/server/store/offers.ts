@@ -2,14 +2,21 @@ import {
   checkOfferContent,
   normalizeArabic,
   offerNeedsReview,
+  offerState,
   type OfferContent,
   type OfferRule,
+  type OfferState,
 } from "@wafferli/core";
 import { getPrisma, type Prisma } from "@wafferli/db";
-import type { createOfferSchema, updateOfferSchema } from "@wafferli/shared";
+import type {
+  createOfferSchema,
+  storeOffersQuerySchema,
+  updateOfferSchema,
+} from "@wafferli/shared";
 import type { z } from "zod";
 import { foundOrThrow } from "@/server/auth/ownership";
 import { invalidField } from "@/server/http/api-error";
+import { keysetPage } from "@/server/http/paging";
 import { assertOwnImage } from "@/server/uploads/cloudinary";
 import { groupSelect } from "./option-groups";
 
@@ -39,6 +46,7 @@ type OfferRow = Prisma.OfferGetPayload<{ select: typeof offerSelect }>;
 
 const toStoreOffer = ({ optionGroups, ...offer }: OfferRow) => ({
   ...offer,
+  state: offerState(offer, new Date()),
   optionGroups: optionGroups.map(({ group }) => group),
 });
 
@@ -86,6 +94,47 @@ export async function createOffer(brandId: string, input: z.output<typeof create
     });
   });
   return toStoreOffer(offer);
+}
+
+/** The same rules as offerState in core, for the database. */
+function whereState(state: OfferState, now: Date): Prisma.OfferWhereInput {
+  if (state === "PENDING" || state === "REJECTED") return { reviewStatus: state };
+  const visible = { reviewStatus: "APPROVED", hidden: false } as const;
+  const running = { ...visible, OR: [{ endsAt: null }, { endsAt: { gt: now } }] };
+  switch (state) {
+    case "HIDDEN":
+      return { reviewStatus: "APPROVED", hidden: true };
+    case "EXPIRED":
+      return { ...visible, endsAt: { lte: now } };
+    case "SOLD_OUT":
+      return { ...running, soldOut: true };
+    case "SCHEDULED":
+      return { ...running, soldOut: false, startsAt: { gt: now } };
+    case "LIVE":
+      return { ...running, soldOut: false, startsAt: { lte: now } };
+  }
+}
+
+export async function listOffers(brandId: string, query: z.output<typeof storeOffersQuerySchema>) {
+  const page = keysetPage("createdAt", "desc", query);
+  const filter = query.state ? whereState(query.state, new Date()) : {};
+  const rows = await getPrisma().offer.findMany({
+    where: { AND: [{ brandId, deletedAt: null }, filter, page.where] },
+    ...page.args,
+    select: offerSelect,
+  });
+  const { items, meta } = page.split(rows);
+  return { offers: items.map(toStoreOffer), meta };
+}
+
+/** Takes effect at once and needs no review. */
+export async function setSoldOut(brandId: string, id: string, soldOut: boolean) {
+  const { count } = await getPrisma().offer.updateMany({
+    where: { id, brandId, deletedAt: null },
+    data: { soldOut },
+  });
+  foundOrThrow(count === 1 ? true : null);
+  return getOffer(brandId, id);
 }
 
 export async function getOffer(brandId: string, id: string) {

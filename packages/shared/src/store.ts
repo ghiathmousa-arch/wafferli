@@ -65,6 +65,9 @@ export const deliverySchema = z.discriminatedUnion("deliveryMode", [
   z.object({ deliveryMode: z.literal("PICKUP_ONLY") }),
 ]);
 
+/** The switch on the dashboard. Closing lasts until the next day's shift starts. */
+export const openStateSchema = z.object({ open: z.boolean() });
+
 export type CreateStoreInput = z.input<typeof createStoreSchema>;
 export type UpdateStoreInput = z.input<typeof updateStoreSchema>;
 export type HoursInput = z.input<typeof hoursSchema>;

@@ -1,4 +1,4 @@
-import { canEditIdentity, missingSetupSteps, normalizeArabic } from "@wafferli/core";
+import { canEditIdentity, getOpenState, missingSetupSteps, normalizeArabic } from "@wafferli/core";
 import { getPrisma, type Prisma } from "@wafferli/db";
 import type {
   createStoreSchema,
@@ -94,6 +94,12 @@ export async function getStoreSettings(store: CurrentStore) {
     flatDeliveryFee: branch.flatDeliveryFee,
     deliveryPaused: branch.deliveryPaused,
     currency: branch.currency,
+    openState: getOpenState({
+      brandStatus: brand.status,
+      hours,
+      manualClosedAt: branch.manualClosedAt,
+      now: new Date(),
+    }),
     hours,
     zones,
     missingSteps: missingSetupSteps({
@@ -183,6 +189,14 @@ export async function replaceDelivery(
 /** Makes two saves of the same form run one after the other. */
 async function lockBranch(tx: Tx, id: string): Promise<void> {
   await tx.$queryRaw`SELECT 1 FROM "Branch" WHERE "id" = ${id} FOR UPDATE`;
+}
+
+/** Only switches the store off or back on; it never opens it outside its hours. */
+export async function setOpen({ branch }: CurrentStore, open: boolean): Promise<void> {
+  await getPrisma().branch.update({
+    where: { id: branch.id },
+    data: { manualClosedAt: open ? null : new Date() },
+  });
 }
 
 /** Asks the admins for approval. Sending twice changes nothing. */

@@ -1,12 +1,13 @@
 import {
   DEFAULT_OPEN_ORDER_LIMITS,
+  OFFER_STATES,
   ORDER_STATUSES,
   type ActorType as CoreActorType,
   type BrandStatus as CoreBrandStatus,
   type Fulfillment as CoreFulfillment,
   type Responsibility as CoreResponsibility,
 } from "@wafferli/core";
-import { SETTINGS } from "@wafferli/shared";
+import { OFFER_STATE_FILTERS, SETTINGS } from "@wafferli/shared";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   OrderStatus,
@@ -28,6 +29,10 @@ describe("database enums match packages/core", () => {
     expectTypeOf<Fulfillment>().toEqualTypeOf<CoreFulfillment>();
     expectTypeOf<BrandStatus>().toEqualTypeOf<CoreBrandStatus>();
   });
+});
+
+it("filters by the same offer states that core computes", () => {
+  expect(OFFER_STATE_FILTERS).toEqual(OFFER_STATES);
 });
 
 it("seeds the same open order limits that core defaults to", () => {
