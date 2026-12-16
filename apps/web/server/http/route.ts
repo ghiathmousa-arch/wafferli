@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { isOlderVersion } from "@wafferli/core";
 import { APP_VERSION_HEADER, REQUEST_ID_HEADER } from "@wafferli/shared";
 import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logError } from "@/server/errors/log-error";
+import { getSetting } from "@/server/settings";
 import { ApiError } from "./api-error";
 import { fail } from "./respond";
 
@@ -29,6 +31,7 @@ export function route<C = unknown>(handler: RouteHandler<C>) {
 
     let response: NextResponse;
     try {
+      await assertSupportedApp(request);
       response = await handler(request, context, { requestId });
     } catch (error) {
       response = await toErrorResponse(error, request, requestId);
@@ -48,6 +51,14 @@ export function route<C = unknown>(handler: RouteHandler<C>) {
     );
     return response;
   };
+}
+
+/** Browsers send no version. The app must update before it may do anything else. */
+async function assertSupportedApp(request: NextRequest): Promise<void> {
+  const version = request.headers.get(APP_VERSION_HEADER);
+  if (version === null) return;
+  const minimum = await getSetting("minAppVersion");
+  if (isOlderVersion(version, minimum)) throw new ApiError("APP_UPDATE_REQUIRED", { minimum });
 }
 
 async function toErrorResponse(

@@ -57,3 +57,13 @@ export function suggestBan(notReceivedAt: readonly Date[]): "BANNED_TEMP" | "BAN
 export function isSharedDevice(userIds: readonly string[]): boolean {
   return new Set(userIds).size > 1;
 }
+
+/** A temporary ban ends by itself; without an end date it lasts until an admin lifts it. */
+export function isBanned(
+  user: { status: "ACTIVE" | "BANNED_TEMP" | "BANNED"; bannedUntil: Date | null },
+  now: Date,
+): boolean {
+  if (user.status === "ACTIVE") return false;
+  if (user.status === "BANNED") return true;
+  return user.bannedUntil === null || now < user.bannedUntil;
+}
