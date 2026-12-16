@@ -25,3 +25,4 @@
   - `GET /me/orders/:id` انعمل من هلأ لأنو اختبار الملكية بدّه مسار حقيقي. باقي مسارات الطلبات بالمرحلة 4.
   - اختبارات التكامل بتشتغل بس إذا `TEST_DATABASE_URL` موجود (قاعدة عليها migrations وseed)، وإلا بتنقفز.
   - ما انعمل: مسار تغيير كلمة السر، وحماية صفحات `/admin` و`/store` بـ `proxy.ts` (ما في صفحات دخول لسا).
+- 2026-12-17 · Claude · CI: `.github/workflows/ci.yml` (تنزيل، lint، typecheck، migrations مع فحص التطابق وseed على PostgreSQL 18، test، build) · جرّبنا نفس الأوامر على نسخة نظيفة بهالجهاز وكلها نجحت، بس الـ workflow نفسه ما اشتغل على GitHub لسا · باقي: أول push
