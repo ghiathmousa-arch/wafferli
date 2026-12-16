@@ -8,3 +8,9 @@
   - نسخ مثبّتة عن قصد: TypeScript 6.0 (typescript-eslint ما بيدعم 7)، ESLint 9 (إضافات eslint-config-next ما بتدعم 10)، Prisma 7.10.1 (`latest` صار 8 RC)، React 19.3.0 (النسخة بمثال توثيق Expo، حتى ما يصير في نسختين).
   - `minimumReleaseAgeExclude` بـ `pnpm-workspace.yaml` ضافه pnpm لأن Next 16.5.2 كان عمره أقل من يوم. بينمسح بعد 2026-12-16 19:00 UTC.
   - `typescript-eslint` و`@types/node` مضافين للجذر فوق قائمة 0.3 (لازمين لفحص `packages/*`). و`apps/web/AGENTS.md` بيولّده `next dev` لحاله.
+- 2026-12-17 · Claude (أ) · 1.2 على فرع `feat/1.2-core` بلا commit: الفاتورة والتوصيل، فحص السلة وشروط الطلب، انتقالات الحالة، الولاء، الموثوقية، الدوام، تطبيع العربي · 122 اختبار ناجح، ومعهم typecheck وlint لـ `packages/core` · باقي: CI أخضر، و`pnpm lint/typecheck/test` للمشروع كله (ما اشتغلوا لأن تنزيل `apps/mobile` ما خلص)، و3 طلبات مفتوحة بـ REQUESTS.md
+  - تفسيرات لنقاط مو محسومة بالخطة: الحد الأدنى بينحسب على المجموع الفرعي قبل الخصم · HANDED_OVER مو طلب مفتوح · إلغاء الزبون مسؤوليته CUSTOMER · NOT_RECEIVED ما بيرجّع مكافأة الولاء · طلب المكافأة نفسه ما بينعدّ للمكافأة الجاية · الحظر الدائم بيُقترح من تاني تكرار خلال 30 يوم · weekday: 0 = الأحد
+- 2026-12-17 · Claude (ب) · 0.2 + 0.3 لـ `apps/mobile` بلا commit: Expo SDK 58 + Expo Router، وNativeWind 4.2.7، وRTL إجباري، وخط Noto Sans Arabic، وQueryClient، و3 تبويبات فاضية، واستيراد `@wafferli/shared` · نجحوا: typecheck وlint و`expo export` لأندرويد، و`pnpm --filter mobile start` عطى الـ bundle على عنوان الشبكة · باقي: **التجربة بـ Expo Go على موبايل غياث**، والإشعارات (بدها development build)
+  - SDK 58 مو 59: الـ 59 لسا beta. NativeWind 4 مو 5: الـ 5 لسا RC، فالموبايل على Tailwind 3 والويب على Tailwind 4.
+  - `forcesRTL` بـ `app.json` بيشتغل بالـ APK بس. Expo Go بيتجاهله، فحطّينا كمان `direction: "rtl"` على جذر التطبيق.
+  - expo-doctor: 19 من 20. الباقي تحديثات patch (expo 58.1.4، expo-router 58.1.1، worklets 0.13.3) عمرها يوم أو يومين، مأجّلة.
