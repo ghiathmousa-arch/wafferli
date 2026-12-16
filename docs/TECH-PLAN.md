@@ -457,7 +457,7 @@ wafferli/
 
 ## سجل التعديلات
 
-كل تغيير عن النسخة الأصلية (16 كانون الأول 2026)، بعد موافقة غياث أو لأن المكتبة تغيّرت.
+كل تغيير عن النسخة الأصلية (16 كانون الأول 2026)، بعد موافقة غياث أو لأن المكتبة تغيّرت. يلي مكتوب عليه "مؤقت" من عند Claude وناطر الموافقة.
 
 | التاريخ | التعديل |
 | --- | --- |
@@ -474,8 +474,8 @@ wafferli/
 | 2026-12-17 | مسار جديد `POST /auth/change-password` |
 | 2026-12-17 | التأكيد التلقائي بعد ساعتين. التصعيد بيضل 3 و7 و15 دقيقة |
 | 2026-12-17 | `pnpm audit` بيبلّغ بس لحد ما Prisma تنزّل التصليح |
-| 2026-12-17 | حقول المراجعة: `Brand.submittedAt` و`Brand.reviewNote` و`Offer.reviewReason` و`Offer.reviewNote` (لطلب التعديل والرفض مع السبب) |
-| 2026-12-17 | حقول الدعوة: `Invite.revokedAt` و`Invite.usedById` و`Invite.note` (للإلغاء ومعرفة مين استعملها) |
-| 2026-12-17 | صور المحلات بمجلد `wafferli/stores/<رقم المحل>`، وكل توقيع لصورة وحدة وما بيكتب فوق صورة موجودة |
-| 2026-12-17 | مسارات جديدة: `POST /store/submit` (طلب الموافقة) و`POST /admin/stores/:id/review` و`POST /admin/offers/:id/review` |
-| 2026-12-17 | `POST /store/offers/bulk-price` بيرجّع معاينة أول، والتطبيق بدّه `version` تبعها |
+| 2026-12-17 | مؤقت: حقول المراجعة: `Brand.submittedAt` و`Brand.reviewNote` و`Offer.reviewReason` و`Offer.reviewNote` (لطلب التعديل والرفض مع السبب) |
+| 2026-12-17 | مؤقت: حقول الدعوة: `Invite.revokedAt` و`Invite.usedById` و`Invite.note` (للإلغاء ومعرفة مين استعملها) |
+| 2026-12-17 | مؤقت: صور المحلات بمجلد `wafferli/stores/<رقم المحل>`، وكل توقيع لصورة وحدة وما بيكتب فوق صورة موجودة |
+| 2026-12-17 | مؤقت: مسارات جديدة: `POST /store/submit` (طلب الموافقة) و`POST /admin/stores/:id/review` و`POST /admin/offers/:id/review` |
+| 2026-12-17 | مؤقت: `POST /store/offers/bulk-price` بيرجّع معاينة أول، والتطبيق بدّه `version` تبعها |
