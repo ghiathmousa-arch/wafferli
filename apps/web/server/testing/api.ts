@@ -80,6 +80,38 @@ export class TestWorld {
     return { id, phone, token: await signAccessToken({ userId: id, role }) };
   }
 
+  /** An owner with an approved store, open all day, that only offers pickup. */
+  async store(): Promise<{ owner: TestUser; brandId: string; branchId: string }> {
+    const owner = await this.user("STORE_OWNER");
+    const { id: brandId, branches } = await getPrisma().brand.create({
+      data: {
+        name: "محل تجربة",
+        nameNormalized: "محل تجربه",
+        categoryId: "seed-category-1",
+        status: "ACTIVE",
+        policyText: "تجربة",
+        members: { create: { userId: owner.id } },
+        branches: {
+          create: {
+            address: "تجربة",
+            areaId: "seed-area-1",
+            phone: owner.phone,
+            deliveryMode: "PICKUP_ONLY",
+            hours: {
+              create: Array.from({ length: 7 }, (_, weekday) => ({
+                weekday,
+                opensAt: "00:00",
+                closesAt: "00:00",
+              })),
+            },
+          },
+        },
+      },
+      select: { id: true, branches: { select: { id: true } } },
+    });
+    return { owner, brandId, branchId: branches[0]?.id ?? "" };
+  }
+
   /** For accounts made through the API. */
   async adopt(id: string): Promise<TestUser> {
     this.userIds.push(id);

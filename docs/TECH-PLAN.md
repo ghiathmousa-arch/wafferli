@@ -476,3 +476,4 @@ wafferli/
 | 2026-12-17 | `pnpm audit` بيبلّغ بس لحد ما Prisma تنزّل التصليح |
 | 2026-12-17 | حقول المراجعة: `Brand.submittedAt` و`Brand.reviewNote` و`Offer.reviewReason` و`Offer.reviewNote` (لطلب التعديل والرفض مع السبب) |
 | 2026-12-17 | حقول الدعوة: `Invite.revokedAt` و`Invite.usedById` و`Invite.note` (للإلغاء ومعرفة مين استعملها) |
+| 2026-12-17 | صور المحلات بمجلد `wafferli/stores/<رقم المحل>`، وكل توقيع لصورة وحدة وما بيكتب فوق صورة موجودة |

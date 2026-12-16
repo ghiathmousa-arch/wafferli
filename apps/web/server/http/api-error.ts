@@ -11,3 +11,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+
+/** A rule that Zod cannot check, reported in the same shape as a Zod error. */
+export const invalidField = (field: string, message: string) =>
+  new ApiError("VALIDATION_ERROR", { fields: { [field]: [message] } });
