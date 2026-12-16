@@ -15,3 +15,7 @@
   - `forcesRTL` بـ `app.json` بيشتغل بالـ APK بس. Expo Go بيتجاهله، فحطّينا كمان `direction: "rtl"` على جذر التطبيق.
   - expo-doctor: 19 من 20. الباقي تحديثات patch (expo 58.1.4، expo-router 58.1.1، worklets 0.13.3) عمرها يوم أو يومين، مأجّلة.
 - 2026-12-17 · Claude · 0.2-mobile-brand: خط Cairo بدل Noto (موبايل وويب)، وألوان وزوايا ومقاسات خط `design-tokens.json` بـ Tailwind الموبايل وبمتغيرات shadcn، وخلفية الأيقونة والـ splash صارت `#5B21B6` · نجحوا: فحص المشروع كله و`expo export` · باقي: التجربة على الموبايل. الوضع الداكن بالويب لسا رمادي لأن التصميم فاتح بس
+- 2026-12-17 · Claude · 1.1: الـ schema كامل (33 جدول)، وأول migration، وseed (8 تصنيفات، 18 منطقة، أدمن، محلين، 10 عروض، 3 زباين) · اشتغلت `migrate deploy` والـ seed مرتين وفحص التطابق على PostgreSQL 18 مؤقت بهالجهاز (بورت 54329، مو القاعدة المثبتة) · باقي: Neon
+  - **انتبه:** `pg_trgm` بيتجاهل العربي بلا أي خطأ إذا `LC_CTYPE` تبع القاعدة `C`. الـ seed بينبّه إذا صار هيك، فلازم ننتبه عليه أول مرة على Neon.
+  - زيادات عن جدول TECH-PLAN: `User.mustChangePassword`، و`Order.loyaltyRewardType` (مكافأة التوصيل المجاني خصمها 0، فبدونه ما منعرف إنها انستعملت)، و`ErrorLog.requestId`، و`Brand.nameNormalized`. ومسؤولية `SYSTEM` صارت `PLATFORM` حسب قرار غياث.
+  - `packages/db` بيستعمل محوّل Neon، وعلى `localhost` محوّل `pg` العادي لأن تبع Neon ما بيحكي مع PostgreSQL محلي.
