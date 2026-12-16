@@ -7,4 +7,5 @@ export * from "./loyalty";
 export * from "./open-hours";
 export * from "./order-status";
 export * from "./placement";
+export * from "./store-setup";
 export * from "./trust";
