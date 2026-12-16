@@ -14,3 +14,4 @@
   - SDK 58 مو 59: الـ 59 لسا beta. NativeWind 4 مو 5: الـ 5 لسا RC، فالموبايل على Tailwind 3 والويب على Tailwind 4.
   - `forcesRTL` بـ `app.json` بيشتغل بالـ APK بس. Expo Go بيتجاهله، فحطّينا كمان `direction: "rtl"` على جذر التطبيق.
   - expo-doctor: 19 من 20. الباقي تحديثات patch (expo 58.1.4، expo-router 58.1.1، worklets 0.13.3) عمرها يوم أو يومين، مأجّلة.
+- 2026-12-17 · Claude · 0.2-mobile-brand: خط Cairo بدل Noto (موبايل وويب)، وألوان وزوايا ومقاسات خط `design-tokens.json` بـ Tailwind الموبايل وبمتغيرات shadcn، وخلفية الأيقونة والـ splash صارت `#5B21B6` · نجحوا: فحص المشروع كله و`expo export` · باقي: التجربة على الموبايل. الوضع الداكن بالويب لسا رمادي لأن التصميم فاتح بس

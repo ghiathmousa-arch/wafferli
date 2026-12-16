@@ -3,7 +3,9 @@ import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 const FONT_CLASS = {
   regular: "font-sans",
   medium: "font-sans-medium",
+  semibold: "font-sans-semibold",
   bold: "font-sans-bold",
+  extrabold: "font-sans-extrabold",
 } as const;
 
 export type TextProps = RNTextProps & { weight?: keyof typeof FONT_CLASS };

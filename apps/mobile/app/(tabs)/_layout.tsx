@@ -8,7 +8,9 @@ export default function TabsLayout() {
         // No icons until the design is ready.
         tabBarIconStyle: { display: "none" },
         tabBarLabelPosition: "beside-icon",
-        tabBarLabelStyle: { fontFamily: "NotoSansArabic_500Medium", fontSize: 13 },
+        tabBarLabelStyle: { fontFamily: "Cairo_600SemiBold", fontSize: 12 },
+        tabBarActiveTintColor: "#5B21B6",
+        tabBarInactiveTintColor: "#6B6480",
       }}
     >
       <Tabs.Screen name="index" options={{ title: "الرئيسية" }} />

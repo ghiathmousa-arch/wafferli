@@ -1,9 +1,11 @@
 import "../global.css";
 
-// Import weights one by one: the package root bundles all nine font files.
-import { NotoSansArabic_400Regular } from "@expo-google-fonts/noto-sans-arabic/400Regular";
-import { NotoSansArabic_500Medium } from "@expo-google-fonts/noto-sans-arabic/500Medium";
-import { NotoSansArabic_700Bold } from "@expo-google-fonts/noto-sans-arabic/700Bold";
+// Import weights one by one: the package root bundles every weight.
+import { Cairo_400Regular } from "@expo-google-fonts/cairo/400Regular";
+import { Cairo_500Medium } from "@expo-google-fonts/cairo/500Medium";
+import { Cairo_600SemiBold } from "@expo-google-fonts/cairo/600SemiBold";
+import { Cairo_700Bold } from "@expo-google-fonts/cairo/700Bold";
+import { Cairo_800ExtraBold } from "@expo-google-fonts/cairo/800ExtraBold";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -18,9 +20,11 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    NotoSansArabic_400Regular,
-    NotoSansArabic_500Medium,
-    NotoSansArabic_700Bold,
+    Cairo_400Regular,
+    Cairo_500Medium,
+    Cairo_600SemiBold,
+    Cairo_700Bold,
+    Cairo_800ExtraBold,
   });
   const ready = fontsLoaded || fontError !== null;
 
