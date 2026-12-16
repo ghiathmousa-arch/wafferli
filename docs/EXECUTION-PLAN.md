@@ -129,7 +129,7 @@ git worktree add ../wafferli-b -b agent-b
 
 | # | القسم | الوكيل | محلي | سيرفر | الحالة |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | Prisma schema كامل + seed | أ | `migrate dev` على Neon dev، والـ seed بيعبّي، وPrisma Studio بيبيّن البيانات | `migrate deploy` على preview بيمرق بالـ build | ⬜ |
+| 1.1 | Prisma schema كامل + seed | أ | `migrate dev` على Neon dev، والـ seed بيعبّي، وPrisma Studio بيبيّن البيانات | `migrate deploy` على preview بيمرق بالـ build | 🟨 ناجح محلياً، باقي السيرفر |
 | 1.2 | `packages/core`: الفاتورة، الحالات، الولاء، الموثوقية، الدوام، تطبيع العربي | أ | Vitest ناجح لكل دالة مع الحالات الحدّية | CI أخضر | 🟨 ناجح محلياً، باقي السيرفر |
 | 1.3 | `packages/shared`: Zod + شكل الرد الموحّد + الأخطاء + ErrorLog | أ | اختبارات الرد والأخطاء | خطأ متعمّد بيتسجّل بـ ErrorLog على preview | ⬜ |
 | 1.4 | المصادقة: تسجيل، دخول، refresh مع تدوير، خروج، كوكيز + CSRF للويب | أ | اختبارات تكامل للتلات أدوار | دخول وrefresh من Postman على preview | ⬜ |

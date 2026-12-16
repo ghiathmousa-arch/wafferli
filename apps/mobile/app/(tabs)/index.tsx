@@ -1,5 +1,4 @@
-// @wafferli/shared has no exports until phase 1.3; this only proves the workspace package resolves.
-// eslint-disable-next-line import/namespace
+// @wafferli/shared is imported here only to prove the workspace package resolves.
 import * as shared from "@wafferli/shared";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

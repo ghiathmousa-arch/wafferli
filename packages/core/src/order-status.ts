@@ -15,7 +15,7 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type ActorType = "CUSTOMER" | "STORE" | "ADMIN" | "SYSTEM";
-export type Responsibility = "CUSTOMER" | "STORE" | "SYSTEM" | "NONE";
+export type Responsibility = "CUSTOMER" | "STORE" | "PLATFORM" | "NONE";
 export type Fulfillment = "DELIVERY" | "PICKUP";
 
 interface TransitionRule {
