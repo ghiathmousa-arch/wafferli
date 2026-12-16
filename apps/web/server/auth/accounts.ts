@@ -1,6 +1,12 @@
 import { isBanned } from "@wafferli/core";
 import { getPrisma, Prisma, type User } from "@wafferli/db";
-import type { AuthUser, loginSchema, registerSchema } from "@wafferli/shared";
+import type {
+  AuthTokens,
+  AuthUser,
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+} from "@wafferli/shared";
 import type { z } from "zod";
 import { ApiError } from "@/server/http/api-error";
 import { alertAdmin } from "@/server/notify/telegram";
@@ -13,6 +19,7 @@ import {
 } from "@/server/rate-limit";
 import type { ClientInfo } from "./client";
 import { hashPassword, verifyPassword } from "./password";
+import { createSession, revokeUserSessions } from "./sessions";
 import { hashToken } from "./tokens";
 
 export function toAuthUser(user: User): AuthUser {
@@ -27,10 +34,11 @@ export async function registerAccount(
   input: z.output<typeof registerSchema>,
   client: ClientInfo,
 ): Promise<User> {
+  const { firstName, phone, password, inviteToken } = input;
   await enforceRateLimit(RATE_LIMITS.registerIp, client.ip);
   if (client.hasDeviceId) await enforceRateLimit(RATE_LIMITS.registerDevice, client.deviceId);
+  await enforceRateLimit(RATE_LIMITS.registerPhone, phone);
 
-  const { firstName, phone, password, inviteToken } = input;
   const passwordHash = await hashPassword(password);
   try {
     return await getPrisma().$transaction(async (tx) => {
@@ -62,8 +70,8 @@ export async function verifyLogin(
 
   const valid =
     account?.role === "ADMIN"
-      ? await checkAdminPassword(account, input.password)
-      : await checkPassword(input.phone, account, input.password, client.ip);
+      ? await checkAdminPassword(account, input.password, client.ip)
+      : await checkPassword(input.phone, account, input.password, client);
 
   if (!account || !valid) throw new ApiError("INVALID_CREDENTIALS");
   // Only after the right password, so the answer reveals nothing to a stranger.
@@ -71,40 +79,93 @@ export async function verifyLogin(
   return account;
 }
 
-/** Customers, stores and unknown phones: 5 failures in 15 minutes per phone and per IP. */
-async function checkPassword(phone: string, account: User | null, password: string, ip: string) {
+/**
+ * Customers, stores and unknown phones: 5 failures in 15 minutes per phone and
+ * per device, and a loose limit per IP.
+ */
+async function checkPassword(
+  phone: string,
+  account: User | null,
+  password: string,
+  client: ClientInfo,
+) {
   const limiter = getRateLimiter();
-  const byIp = await limiter.peek(RATE_LIMITS.loginIp, ip);
-  if (!byIp.allowed) throw tooManyRequests(byIp.retryAfterSeconds);
+  const failures = [
+    { rule: RATE_LIMITS.loginIp, key: client.ip },
+    ...(client.hasDeviceId ? [{ rule: RATE_LIMITS.loginDevice, key: client.deviceId }] : []),
+  ];
+  for (const { rule, key } of failures) {
+    const state = await limiter.peek(rule, key);
+    if (!state.allowed) throw tooManyRequests(state.retryAfterSeconds);
+  }
   // Counted before checking the password, so parallel guesses cannot slip past.
   await enforceRateLimit(RATE_LIMITS.loginPhone, phone);
 
   const valid = await verifyPassword(account?.passwordHash ?? null, password);
   if (valid) await limiter.reset(RATE_LIMITS.loginPhone, phone);
-  else await limiter.hit(RATE_LIMITS.loginIp, ip);
+  else await Promise.all(failures.map(({ rule, key }) => limiter.hit(rule, key)));
   return valid;
 }
 
-/** Admins: the third failure locks the account for 5 minutes and raises an alert. */
-async function checkAdminPassword(admin: User, password: string) {
+/**
+ * Admins: the third failure locks this account for this IP only, so a stranger
+ * who knows the phone number cannot lock the admin out.
+ */
+async function checkAdminPassword(admin: User, password: string, ip: string) {
   const limiter = getRateLimiter();
-  const lockKey = `admin:${admin.id}`;
+  const key = `${admin.id}:${ip}`;
+  const lockKey = `admin:${key}`;
   const lockedFor = await limiter.lockedFor(lockKey);
   if (lockedFor > 0) throw tooManyRequests(lockedFor);
 
-  const attempt = await limiter.hit(RATE_LIMITS.loginAdmin, admin.id);
+  const attempt = await limiter.hit(RATE_LIMITS.loginAdmin, key);
   if (!attempt.allowed) throw tooManyRequests(attempt.retryAfterSeconds);
 
   if (await verifyPassword(admin.passwordHash, password)) {
-    await limiter.reset(RATE_LIMITS.loginAdmin, admin.id);
+    await limiter.reset(RATE_LIMITS.loginAdmin, key);
     return true;
+  }
+  if (attempt.remaining === RATE_LIMITS.loginAdmin.limit - 1) {
+    // The first failure from this IP, so this counts IPs rather than attempts.
+    const ips = await limiter.hit(RATE_LIMITS.loginAdminIps, admin.id);
+    if (ips.allowed && ips.remaining === 0) {
+      await alertAdmin("تنبيه: محاولات دخول غلط على حساب أدمن من أكتر من مكان. الحساب مو مقفول.");
+    }
   }
   if (attempt.remaining === 0) {
     await limiter.lock(lockKey, ADMIN_LOCK_SECONDS);
-    await limiter.reset(RATE_LIMITS.loginAdmin, admin.id);
-    await alertAdmin("تنبيه: 3 محاولات دخول غلط على حساب أدمن. الحساب مقفول 5 دقايق.");
+    await limiter.reset(RATE_LIMITS.loginAdmin, key);
+    await alertAdmin("تنبيه: 3 محاولات دخول غلط على حساب أدمن. انقفل الدخول من هالمكان 15 دقيقة.");
   }
   return false;
+}
+
+/**
+ * Ends every session of the user, including a thief's, and opens a new one for
+ * the caller. Also the way out of a temporary password (`mustChangePassword`).
+ */
+export async function changePassword(
+  userId: string,
+  input: z.output<typeof changePasswordSchema>,
+  client: ClientInfo,
+): Promise<{ user: User; tokens: AuthTokens }> {
+  const prisma = getPrisma();
+  await enforceRateLimit(RATE_LIMITS.changePassword, userId);
+  const { passwordHash: oldHash } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!(await verifyPassword(oldHash, input.currentPassword))) {
+    throw new ApiError("WRONG_PASSWORD");
+  }
+  await getRateLimiter().reset(RATE_LIMITS.changePassword, userId);
+
+  const passwordHash = await hashPassword(input.newPassword);
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id: userId },
+      data: { passwordHash, mustChangePassword: false },
+    });
+    await revokeUserSessions(userId, tx);
+    return { user, tokens: await createSession({ userId, ...client }, tx) };
+  });
 }
 
 /** Remembers which app version runs on which device; push tokens are added later. */

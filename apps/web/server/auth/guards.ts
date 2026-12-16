@@ -9,6 +9,8 @@ import { verifyAccessToken } from "./tokens";
 export interface Auth {
   userId: string;
   role: Role;
+  /** Signed in with the browser cookie, so an answer must never contain tokens. */
+  viaCookie: boolean;
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -22,6 +24,7 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 export async function requireAuth(
   request: NextRequest,
   roles: readonly [Role, ...Role[]],
+  options: { allowTemporaryPassword?: boolean } = {},
 ): Promise<Auth> {
   const bearer = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
   const token = bearer ?? request.cookies.get(ACCESS_COOKIE)?.value;
@@ -44,6 +47,8 @@ export async function requireAuth(
   if (!user || user.deletedAt) throw new ApiError("UNAUTHENTICATED");
   if (isBanned(user, new Date())) throw new ApiError("ACCOUNT_BANNED");
   if (!roles.includes(user.role)) throw new ApiError("FORBIDDEN");
-  if (user.mustChangePassword) throw new ApiError("PASSWORD_CHANGE_REQUIRED");
-  return { userId, role: user.role };
+  if (user.mustChangePassword && !options.allowTemporaryPassword) {
+    throw new ApiError("PASSWORD_CHANGE_REQUIRED");
+  }
+  return { userId, role: user.role, viaCookie: !bearer };
 }

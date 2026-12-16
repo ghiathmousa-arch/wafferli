@@ -2,70 +2,134 @@ import { isBanned } from "@wafferli/core";
 import { getPrisma, type Prisma } from "@wafferli/db";
 import type { AuthTokens } from "@wafferli/shared";
 import { ApiError } from "@/server/http/api-error";
-import { hashToken, randomToken, REFRESH_TOKEN_SECONDS, signAccessToken } from "./tokens";
+import {
+  hashToken,
+  nextRefreshToken,
+  randomToken,
+  REFRESH_TOKEN_SECONDS,
+  signAccessToken,
+} from "./tokens";
 
-interface SessionOwner {
+/**
+ * How long a used refresh token still answers with the pair it was exchanged
+ * for. Covers a lost response on a bad connection and two open browser tabs.
+ */
+export const REFRESH_GRACE_SECONDS = 30;
+
+export interface SessionOwner {
   userId: string;
   deviceId: string;
   userAgent: string | null;
 }
 
-async function insertSession(db: Prisma.TransactionClient, owner: SessionOwner): Promise<string> {
-  const refreshToken = randomToken();
+async function insertSession(
+  db: Prisma.TransactionClient,
+  { userId, deviceId, userAgent }: SessionOwner,
+  refreshToken: string,
+): Promise<void> {
   await db.session.create({
     data: {
-      userId: owner.userId,
-      deviceId: owner.deviceId,
-      userAgent: owner.userAgent,
+      userId,
+      deviceId,
+      userAgent,
       refreshTokenHash: hashToken(refreshToken),
       expiresAt: new Date(Date.now() + REFRESH_TOKEN_SECONDS * 1000),
     },
   });
-  return refreshToken;
 }
 
-export async function createSession(owner: SessionOwner): Promise<AuthTokens> {
+export async function createSession(
+  owner: SessionOwner,
+  db: Prisma.TransactionClient = getPrisma(),
+): Promise<AuthTokens> {
   // Signed first: a missing JWT_SECRET must not leave a session behind.
-  const accessToken = await signAccessToken(owner.userId);
-  return { accessToken, refreshToken: await insertSession(getPrisma(), owner) };
+  const tokens = { accessToken: await signAccessToken(owner.userId), refreshToken: randomToken() };
+  await insertSession(db, owner, tokens.refreshToken);
+  return tokens;
 }
 
-/**
- * Exchanges a refresh token for a new pair. Each token works once: seeing a
- * used one again means somebody copied it, so every session of that device ends.
- */
-export async function rotateSession(
-  refreshToken: string,
-): Promise<{ userId: string; tokens: AuthTokens }> {
-  const prisma = getPrisma();
-  const session = await prisma.session.findUnique({
+const findSession = (refreshToken: string) =>
+  getPrisma().session.findUnique({
     where: { refreshTokenHash: hashToken(refreshToken) },
     include: { user: { select: { status: true, bannedUntil: true, deletedAt: true } } },
   });
-  if (!session) throw new ApiError("SESSION_EXPIRED");
+type StoredSession = NonNullable<Awaited<ReturnType<typeof findSession>>>;
 
-  const { userId, deviceId, userAgent, user } = session;
-  if (session.revokedAt) return refuseReusedToken(userId, deviceId);
-  if (session.expiresAt <= new Date() || user.deletedAt) throw new ApiError("SESSION_EXPIRED");
+interface Rotation {
+  userId: string;
+  tokens: AuthTokens;
+}
+
+/**
+ * Exchanges a refresh token for a new pair. Each token works once. Using it
+ * again within REFRESH_GRACE_SECONDS repeats the same answer; later it means
+ * somebody copied it, so every session of that device ends.
+ */
+export async function rotateSession(refreshToken: string): Promise<Rotation> {
+  const session = await findSession(refreshToken);
+  if (!session) throw new ApiError("SESSION_EXPIRED");
+  if (session.revokedAt) return repeatRotation(session, session.revokedAt, refreshToken);
+  await assertUsable(session);
+
+  const rotatedAt = new Date();
+  const tokens = {
+    accessToken: await signAccessToken(session.userId, rotatedAt),
+    refreshToken: nextRefreshToken(refreshToken),
+  };
+  const won = await getPrisma().$transaction(async (tx) => {
+    // Conditional, so that of two simultaneous requests only one rotates.
+    const { count } = await tx.session.updateMany({
+      where: { id: session.id, revokedAt: null },
+      data: { revokedAt: rotatedAt },
+    });
+    if (count === 1) await insertSession(tx, session, tokens.refreshToken);
+    return count === 1;
+  });
+  if (won) return { userId: session.userId, tokens };
+
+  // The other request just rotated it (or signed out): answer like a repeat.
+  const current = await findSession(refreshToken);
+  if (!current?.revokedAt) throw new ApiError("SESSION_EXPIRED");
+  return repeatRotation(current, current.revokedAt, refreshToken);
+}
+
+/**
+ * The next token is derived from the old one, so the same pair can be rebuilt
+ * without ever storing a readable token. If that pair was itself exchanged
+ * meanwhile, this follows the chain to the one that is valid now.
+ */
+async function repeatRotation(
+  used: StoredSession,
+  usedAt: Date,
+  refreshToken: string,
+): Promise<Rotation> {
+  if (Date.now() - usedAt.getTime() > REFRESH_GRACE_SECONDS * 1000) return refuseReuse(used);
+
+  let token = refreshToken;
+  let rotatedAt = usedAt;
+  for (;;) {
+    token = nextRefreshToken(token);
+    const session = await findSession(token);
+    // Ended by a sign-out or a theft alarm rather than by a rotation.
+    if (!session) return refuseReuse(used);
+    if (!session.revokedAt) {
+      await assertUsable(session);
+      const accessToken = await signAccessToken(session.userId, rotatedAt);
+      return { userId: session.userId, tokens: { accessToken, refreshToken: token } };
+    }
+    rotatedAt = session.revokedAt;
+  }
+}
+
+async function assertUsable({ userId, expiresAt, user }: StoredSession): Promise<void> {
+  if (expiresAt <= new Date() || user.deletedAt) throw new ApiError("SESSION_EXPIRED");
   if (isBanned(user, new Date())) {
     await revokeUserSessions(userId);
     throw new ApiError("ACCOUNT_BANNED");
   }
-
-  const accessToken = await signAccessToken(userId);
-  const next = await prisma.$transaction(async (tx) => {
-    // Conditional, so that of two simultaneous requests only one wins.
-    const { count } = await tx.session.updateMany({
-      where: { id: session.id, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-    return count === 1 ? insertSession(tx, { userId, deviceId, userAgent }) : null;
-  });
-  if (next === null) return refuseReusedToken(userId, deviceId);
-  return { userId, tokens: { accessToken, refreshToken: next } };
 }
 
-async function refuseReusedToken(userId: string, deviceId: string): Promise<never> {
+async function refuseReuse({ userId, deviceId }: StoredSession): Promise<never> {
   console.warn(JSON.stringify({ level: "warn", message: "refresh token reuse", userId }));
   await getPrisma().session.updateMany({
     where: { userId, deviceId, revokedAt: null },
@@ -82,9 +146,12 @@ export async function revokeSession(refreshToken: string): Promise<void> {
   });
 }
 
-/** For bans and password resets. */
-export async function revokeUserSessions(userId: string): Promise<void> {
-  await getPrisma().session.updateMany({
+/** For bans, password changes and password resets. */
+export async function revokeUserSessions(
+  userId: string,
+  db: Prisma.TransactionClient = getPrisma(),
+): Promise<void> {
+  await db.session.updateMany({
     where: { userId, revokedAt: null },
     data: { revokedAt: new Date() },
   });

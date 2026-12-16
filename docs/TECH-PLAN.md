@@ -84,13 +84,13 @@ wafferli/
 
 | المجموعة | الجداول | أهم الحقول |
 | --- | --- | --- |
-| المستخدمين | `User` | phone (فريد)، passwordHash، role (CUSTOMER، STORE\_OWNER، ADMIN، COURIER محجوز)، status (ACTIVE، BANNED\_TEMP، BANNED)، bannedUntil، firstName |
+| المستخدمين | `User` | phone (فريد)، passwordHash، role (CUSTOMER، STORE\_OWNER، ADMIN، COURIER محجوز)، status (ACTIVE، BANNED\_TEMP، BANNED)، bannedUntil، firstName، mustChangePassword (كلمة سر مؤقتة من الأدمن) |
 |  | `Session` | userId، refreshTokenHash، deviceId، userAgent، expiresAt، revokedAt |
 |  | `AdminProfile` | userId، adminRole (OWNER، STORES، ORDERS، VIEWER) محجوز للمستقبل |
 |  | `Device` | userId، deviceId، platform، pushToken، appVersion، lastSeenAt |
 |  | `Address` | userId، areaId، details، landmark، contactPhone، lat/lng (فارغة هلأ) |
-| المحلات | `Brand` | name، logoUrl، categoryId، status (PENDING، ACTIVE، INACTIVE، SUSPENDED، CLOSED، UNDER\_REVIEW)، trusted، policyText، acceptedPayments |
-|  | `Branch` | brandId، address، areaId، phone، deliveryMode (ALL\_DAMASCUS، ZONES، PICKUP\_ONLY)، flatDeliveryFee، minOrder، deliveryPaused، manualClosed |
+| المحلات | `Brand` | name، nameNormalized، logoUrl، categoryId، status (PENDING، ACTIVE، INACTIVE، SUSPENDED، CLOSED، UNDER\_REVIEW)، trusted، policyText، acceptedPayments |
+|  | `Branch` | brandId، address، areaId، phone، deliveryMode (ALL\_DAMASCUS، ZONES، PICKUP\_ONLY)، flatDeliveryFee، minOrder، deliveryPaused، manualClosedAt (وقت التسكير اليدوي، فاضي = مو مسكّر) |
 |  | `BranchHours` | branchId، weekday، opensAt، closesAt، isClosed |
 |  | `BranchDeliveryZone` | branchId، areaId، fee |
 |  | `StoreMember` | userId، brandId، role (OWNER، STAFF محجوز) |
@@ -101,10 +101,10 @@ wafferli/
 |  | `OptionGroup` | brandId، name، required، minSelect، maxSelect (قابلة لإعادة الاستخدام) |
 |  | `OptionValue` | groupId، name، extraPrice |
 |  | `OfferOptionGroup` | offerId، groupId، sortOrder |
-| الطلبات | `Order` | number (قصير مقروء)، customerId، brandId، branchId، status، fulfillment (DELIVERY، PICKUP)، deliveredBy (STORE، PLATFORM)، courierId (فارغ)، orderGroupId (فارغ)، addressSnapshot (JSON)، notes، subtotal، loyaltyDiscount، deliveryFee، total، isFirstOrder، idempotencyKey |
+| الطلبات | `Order` | number (قصير مقروء)، customerId، brandId، branchId، status، fulfillment (DELIVERY، PICKUP)، deliveredBy (STORE، PLATFORM)، courierId (فارغ)، orderGroupId (فارغ)، addressSnapshot (JSON)، notes، subtotal، loyaltyDiscount، loyaltyRewardType (المكافأة يلي انستعملت، إذا في)، deliveryFee، total، isFirstOrder، idempotencyKey |
 |  | `OrderItem` | orderId، offerId، titleSnapshot، unitPriceSnapshot، quantity، lineTotal |
 |  | `OrderItemOption` | orderItemId، groupNameSnapshot، valueNameSnapshot، extraPriceSnapshot |
-|  | `OrderEvent` | orderId، fromStatus، toStatus، actorId، actorType (CUSTOMER، STORE، ADMIN، SYSTEM)، reason، responsibility (CUSTOMER، STORE، SYSTEM، NONE)، createdAt |
+|  | `OrderEvent` | orderId، fromStatus، toStatus، actorId، actorType (CUSTOMER، STORE، ADMIN، SYSTEM)، reason، responsibility (CUSTOMER، STORE، PLATFORM، NONE)، createdAt |
 | بعد الطلب | `Complaint` | orderId، customerId، reason، details، photoUrl، status (OPEN، IN\_PROGRESS، RESOLVED)، adminNote، responsibility |
 |  | `Rating` | orderId (فريد)، customerId، brandId، stars، comment |
 |  | `StoreViolation` | brandId، orderId، type، severity، note |
@@ -115,7 +115,7 @@ wafferli/
 | الإدارة | `DailyFeature` | date، categoryId، source (AUTO، SCHEDULED) |
 |  | `Setting` | key، value (أوقات التصعيد، مدة التأكيد التلقائي، الحدود، النسخة الأدنى) |
 |  | `AdminAuditLog` | adminId، action، targetType، targetId، meta، createdAt |
-|  | `ErrorLog` | source (APP، WEB، API)، message، stack، appVersion، device، userId، createdAt |
+|  | `ErrorLog` | source (APP، WEB، API)، message، stack، requestId (رقم التتبّع)، appVersion، device، userId، createdAt |
 
 **نقاط دقيقة لازم تنتبهلها:**
 
@@ -176,7 +176,7 @@ wafferli/
 
 ### هل المحل بيستقبل طلبات هلأ؟
 
-بيستقبل إذا اجتمعوا كلهم: حالة `Brand` = ACTIVE، والوقت الحالي (بتوقيت دمشق) ضمن ساعات اليوم، و`manualClosed` مطفي. و`manualClosed` بيرجع لحاله أول ما يبلّش دوام اليوم الجاي. والدوام يلي بيعدي نص الليل (مثلاً من 11 الصبح لـ 2 بالليل) لازم ينحسب صح.
+بيستقبل إذا اجتمعوا كلهم: حالة `Brand` = ACTIVE، والوقت الحالي (بتوقيت دمشق) ضمن ساعات اليوم، والمحل مو مسكّر يدوياً. التسكير اليدوي بينحفظ كوقت (`manualClosedAt`)، فبيبطل مفعوله لحاله أول ما يبلّش دوام اليوم الجاي. والدوام يلي بيعدي نص الليل (مثلاً من 11 الصبح لـ 2 بالليل) لازم ينحسب صح.
 
 ## تصميم الـ API
 
@@ -195,7 +195,7 @@ wafferli/
 
 | البادئة | أمثلة | مين |
 | --- | --- | --- |
-| `/api/v1/auth` | `POST /register`، `POST /login`، `POST /refresh`، `POST /logout` | الكل |
+| `/api/v1/auth` | `POST /register`، `POST /login`، `POST /refresh`، `POST /logout`، `POST /change-password` | الكل |
 | `/api/v1/public` | `GET /home`، `GET /offers?category&cursor`، `GET /offers/:id`، `GET /stores`، `GET /stores/:id`، `GET /search?q`، `GET /areas`، `GET /categories`، `GET /app-version` | بدون تسجيل (التصفّح مفتوح) |
 | `/api/v1/me` | `POST /orders`، `GET /orders`، `GET /orders/:id`، `POST /orders/:id/cancel`، `POST /orders/:id/confirm`، `POST /orders/:id/complaint`، `POST /orders/:id/rating`، \`POST | DELETE /follows/:storeId` ،  `/addresses` ،  `/notification-prefs` ،  `PUT /push-token\` |
 | `/api/v1/store` | `GET /dashboard`، `GET /orders?status`، `POST /orders/:id/transition`، `/offers` (CRUD)، `POST /offers/:id/sold-out`، `POST /offers/bulk-price`، `/option-groups`، `/settings`، `/hours`، `/zones`، `/loyalty`، `POST /uploads/sign`، `PUT /push-subscription`، `POST /open-state` | صاحب المحل |
@@ -218,26 +218,27 @@ wafferli/
 ### المصادقة
 
 - **كلمات السر:** Argon2id، والحد الأدنى 8 أحرف. ما بتنخزّن ولا بتنطبع بأي سجل.
-- **التوكنات:** Access token عمره 15 دقيقة (JWT موقّع بـ jose)، وRefresh token عمره 30 يوم، بينخزّن **مشفّر (hash)** بجدول `Session`، وبيتبدّل مع كل تجديد (rotation). إذا انستعمل توكن قديم، بتنلغى كل جلسات هالجهاز (علامة سرقة).
+- **التوكنات:** Access token عمره 15 دقيقة (JWT موقّع بـ jose)، وRefresh token عمره 30 يوم، بينخزّن **مشفّر (hash)** بجدول `Session`، وبيتبدّل مع كل تجديد (rotation). إذا انستعمل التوكن القديم خلال **30 ثانية** من تبديله، بيرجع نفس الزوج الجديد (نت مقطوع أو تابين مفتوحين). وبعد الـ 30 ثانية بيعتبر مسروق، وبتنلغى كل جلسات هالجهاز.
 - **الموبايل:** التوكنات بـ `expo-secure-store`، مش AsyncStorage.
 - **الويب (اللوحتين):** كوكيز `HttpOnly` + `Secure` + `SameSite=Lax`، فالجافاسكريبت ما بيقدر يقراهن. ومعهن حماية CSRF على كل طلب بيغيّر بيانات (فحص `Origin` + توكن CSRF).
 - **تسجيل خروج** = إلغاء الجلسة بالقاعدة، مش بس حذف التوكن من الجهاز. والحظر أو إعادة تعيين كلمة السر بيلغي كل جلسات المستخدم.
-- **إعادة تعيين كلمة السر** من الأدمن بس: بيولّد كلمة مؤقتة بتنعرض مرة وحدة، والمستخدم مجبور يغيّرها أول ما يفوت.
+- **إعادة تعيين كلمة السر** من الأدمن بس: بيولّد كلمة مؤقتة بتنعرض مرة وحدة، والمستخدم مجبور يغيّرها أول ما يفوت عبر `POST /auth/change-password` (المسار الوحيد المفتوح إله قبل التغيير). وتغيير كلمة السر بيلغي كل الجلسات القديمة وبيفتح جلسة جديدة.
 - **رابط دعوة المحل:** توكن عشوائي طويل، بينخزّن مشفّر، صالح لـ 7 أيام ولمرة وحدة.
 
 ### الصلاحيات
 
 - التحقق بمستويين: **الدور** (هل هو زبون أو محل أو أدمن؟) و**الملكية** (هل هالطلب طلبه؟ هل هالعرض من محله؟). كل استعلام بينفلتر بالمالك من الأساس، مش بعد ما ينجلب.
 - الـ IDs من نوع cuid ما بتنخمّن، بس هاد مو بديل عن فحص الملكية.
-- مسار `/admin` محمي بالـ middleware بالويب وبالـ API مع بعض، وكل عملية أدمن مهمة بتنسجل بـ `AdminAuditLog`.
+- مسار `/admin` محمي بالـ proxy (`proxy.ts`، الاسم الجديد لـ middleware بـ Next 16) بالويب وبالـ API مع بعض، وكل عملية أدمن مهمة بتنسجل بـ `AdminAuditLog`.
 
 ### الحماية من الإغراق والتخمين
 
 | المسار | الحد |
 | --- | --- |
-| تسجيل دخول زبون أو محل | 5 محاولات فاشلة بـ 15 دقيقة لكل رقم ولكل IP |
-| تسجيل دخول أدمن | 3 محاولات، بعدها قفل 5 دقايق + تنبيه تيليغرام |
-| إنشاء حساب | 3 حسابات بالساعة لكل جهاز أو IP |
+| تسجيل دخول زبون أو محل | 5 محاولات فاشلة بـ 15 دقيقة لكل رقم ولكل جهاز، و30 لكل IP (للإغراق بس) |
+| تسجيل دخول أدمن | 3 محاولات لكل حساب + IP، بعدها قفل 15 دقيقة لهالـ IP بس + تنبيه تيليغرام. محاولات غلط على نفس الحساب من 3 عناوين IP = تنبيه بلا قفل |
+| إنشاء حساب | 3 بالساعة لكل جهاز ولكل رقم، و20 لكل IP |
+| تغيير كلمة السر | 5 محاولات غلط بـ 15 دقيقة لكل مستخدم |
 | إنشاء طلب | 5 بالساعة لكل زبون (غير حد الطلبات المفتوحة) |
 | المسارات العامة | 120 طلب بالدقيقة لكل IP |
 | رفع الصور | 30 بالساعة لكل محل |
@@ -259,7 +260,7 @@ wafferli/
 - **CORS:** الـ API بيقبل من نطاقنا بس للمتصفح، والتطبيق ما بيتأثر لأنو مو متصفح.
 - **الأسرار** (مفاتيح JWT وCloudinary وQStash وVAPID وتيليغرام) بمتغيرات بيئة Vercel بس، وممنوع تنحط بالمستودع. ملف `.env.example` بالأسماء بس. ومفتاح لكل بيئة.
 - **تطبيق الموبايل ما فيه أي سر**: أي شي جوّا الـ APK منعتبره عام.
-- **المكتبات:** Dependabot + `pnpm audit` بالـ CI، وأي ثغرة خطيرة بتوقف الدمج.
+- **المكتبات:** Dependabot + `pnpm audit` بالـ CI. الفحص هلأ بيبلّغ بس، وبيرجع يوقف الدمج لما Prisma تنزّل تصليح ثغرة `effect`.
 
 ### التطبيق الموزّع من برا المتجر
 
@@ -280,7 +281,7 @@ wafferli/
 | تصعيد 1 | مع الطلب، بعد T1 (مثلاً 3 دقايق) | إذا لسا NEW: إشعار تاني للمحل |
 | تصعيد 2 | مع الطلب، بعد T2 (مثلاً 7 دقايق) | إذا لسا NEW: تنبيه تيليغرام للأدمن مع رقم المحل |
 | إلغاء تلقائي | مع الطلب، بعد T3 (مثلاً 15 دقيقة) | إذا لسا NEW: AUTO\_CANCELLED + إشعار اعتذار للزبون |
-| تأكيد تلقائي | مع HANDED\_OVER، بعد عدد ساعات | إذا لسا HANDED\_OVER: CONFIRMED |
+| تأكيد تلقائي | مع HANDED\_OVER، بعد ساعتين (إعداد) | إذا لسا HANDED\_OVER: CONFIRMED |
 | عرض اليوم | Cron يومي بآخر الليل | يختار تصنيف الغد (أو ياخد المجدول) ويجهّز إشعار الصبح |
 | محلات غير نشطة | مع Cron اليومي | يحوّل لـ INACTIVE يلي فاته عدة طلبات متتالية أو ما فتح لوحته من مدة |
 
@@ -354,7 +355,7 @@ wafferli/
 | مسارات كاملة (E2E) | Playwright | الويب: دعوة محل ← تسجيل ← إعداد ← إضافة عرض ← استقبال طلب ← قبول |
 | يدوية على أجهزة | قائمة فحص مكتوبة | التطبيق على 3 أجهزة على الأقل: سامسونج متوسط، شاومي، وموبايل ضعيف بأندرويد قديم، مع نت بطيء |
 
-**بالـ CI (GitHub Actions) مع كل دفع:** ESLint، وفحص الأنواع (tsc)، والاختبارات، وفحص إنو ملفات الـ migration متطابقة مع الـ schema، و`pnpm audit`. أي فشل = ما في دمج.
+**بالـ CI (GitHub Actions) مع كل دفع:** ESLint، وفحص الأنواع (tsc)، والاختبارات، وفحص إنو ملفات الـ migration متطابقة مع الـ schema، و`pnpm audit` (بيبلّغ بس حالياً). أي فشل غيره = ما في دمج.
 
 ## البيئات والنشر والتوزيع والنسخ الاحتياطي
 
@@ -453,3 +454,23 @@ wafferli/
 | Sentry من سوريا | ممكن ينحجب | نظام الأخطاء الخاص فينا هو الأساس أصلاً |
 
 **أول قرارات لازم تنحسم قبل كتابة الكود:** أوقات التصعيد الافتراضية (T1 وT2 وT3)، ومدة التأكيد التلقائي للاستلام، وقائمة التصنيفات والمناطق الأولى. كلها إعدادات، فمنبلّش بقيم مبدئية ومنعدّلها من لوحة الأدمن بعدين.
+
+## سجل التعديلات
+
+كل تغيير عن النسخة الأصلية (16 كانون الأول 2026)، بعد موافقة غياث أو لأن المكتبة تغيّرت.
+
+| التاريخ | التعديل |
+| --- | --- |
+| 2026-12-17 | مسؤولية المشكلة: `PLATFORM` بدل `SYSTEM` |
+| 2026-12-17 | حقل جديد `Order.loyaltyRewardType`: حتى نعرف إنو مكافأة "توصيل مجاني" انستعملت |
+| 2026-12-17 | حقل جديد `User.mustChangePassword`: لكلمة السر المؤقتة |
+| 2026-12-17 | حقل جديد `ErrorLog.requestId`: رقم التتبّع يلي بيرجع بالرد |
+| 2026-12-17 | حقل جديد `Brand.nameNormalized`: للبحث باسم المحل |
+| 2026-12-17 | `Branch.manualClosedAt` (وقت) بدل `manualClosed` (إي/لأ) |
+| 2026-12-17 | `proxy.ts` بدل `middleware`: الاسم تغيّر بـ Next 16 |
+| 2026-12-17 | مهلة 30 ثانية لتوكن التجديد القديم قبل ما ينحسب مسروق |
+| 2026-12-17 | حدود المحاولات: صارمة لكل رقم وجهاز، ومرخية لكل IP (30 دخول غلط بـ 15 دقيقة، و20 حساب بالساعة) |
+| 2026-12-17 | قفل الأدمن حسب الحساب + الـ IP لمدة 15 دقيقة، وتنبيه بلا قفل إذا المحاولات من عناوين كتيرة |
+| 2026-12-17 | مسار جديد `POST /auth/change-password` |
+| 2026-12-17 | التأكيد التلقائي بعد ساعتين. التصعيد بيضل 3 و7 و15 دقيقة |
+| 2026-12-17 | `pnpm audit` بيبلّغ بس لحد ما Prisma تنزّل التصليح |
