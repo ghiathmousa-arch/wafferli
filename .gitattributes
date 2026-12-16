@@ -1,0 +1,2 @@
+# Prisma stores a checksum of every migration, so its bytes must be the same on Windows and Linux.
+packages/db/prisma/migrations/** text eol=lf

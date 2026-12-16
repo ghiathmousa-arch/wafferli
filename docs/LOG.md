@@ -26,3 +26,6 @@
   - اختبارات التكامل بتشتغل بس إذا `TEST_DATABASE_URL` موجود (قاعدة عليها migrations وseed)، وإلا بتنقفز.
   - ما انعمل: مسار تغيير كلمة السر، وحماية صفحات `/admin` و`/store` بـ `proxy.ts` (ما في صفحات دخول لسا).
 - 2026-12-17 · Claude · CI: `.github/workflows/ci.yml` (تنزيل، lint، typecheck، migrations مع فحص التطابق وseed على PostgreSQL 18، test، build) · جرّبنا نفس الأوامر على نسخة نظيفة بهالجهاز وكلها نجحت، بس الـ workflow نفسه ما اشتغل على GitHub لسا · باقي: أول push
+- 2026-12-17 · Claude · 1.6: عميل الـ API بالموبايل (مهلة 15 ثانية، وتجديد واحد مشترك عند 401، و426 بيفتح شاشة تحديث مؤقتة)، والتوكنات بـ `expo-secure-store`، ودخول وتسجيل وخروج (منطق بلا شاشات) · 24 اختبار، و`expo export` ناجح، وشغّلنا العميل نفسه ضد `next start` مع PostgreSQL مؤقت · باقي: Expo Go على الموبايل، وdevelopment build على preview
+  - شاشة التجربة صارت تبيّن "الاتصال بالسيرفر" من `/health`.
+  - `.gitattributes`: ملفات الـ migration دايماً بنهايات أسطر LF، لأن Prisma بيحفظ بصمة الملف.
