@@ -30,5 +30,13 @@ export const firstNameSchema = z.string().trim().min(2, "اكتب اسمك").max
 
 export const idSchema = z.string().min(1).max(64);
 
+/** One line of text: trimmed, with line breaks and repeated spaces collapsed. */
+export const lineSchema = (min: number, max: number, missing = "في خانة فاضية") =>
+  z
+    .string(missing)
+    .max(max * 4)
+    .transform((text) => text.replace(/\s+/g, " ").trim())
+    .pipe(z.string().min(min, missing).max(max, `النص أطول من ${max} حرف`));
+
 /** Order notes and reason notes. */
 export const noteSchema = z.string().trim().max(300, "النص أطول من 300 حرف");

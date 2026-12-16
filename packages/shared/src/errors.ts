@@ -8,6 +8,7 @@ export const ERRORS = {
   INVALID_JSON: { status: 400, message: "الطلب مو مفهوم" },
   IDEMPOTENCY_KEY_REQUIRED: { status: 400, message: "الطلب ناقص، جرّب مرة تانية" },
   NOT_FOUND: { status: 404, message: "ما لقينا يلي عم تدوّر عليه" },
+  CONFLICT: { status: 409, message: "تغيّر شي من وقت ما فتحت الصفحة، حدّثها وجرّب مرة تانية" },
   RATE_LIMITED: { status: 429, message: "حاولت كتير، استنى شوي وجرّب مرة تانية" },
   APP_UPDATE_REQUIRED: { status: 426, message: "لازم تحدّث التطبيق حتى تكمّل" },
   ORIGIN_NOT_ALLOWED: { status: 403, message: "الطلب مو مسموح من هالموقع" },
@@ -26,6 +27,10 @@ export const ERRORS = {
   WRONG_PASSWORD: { status: 400, message: "كلمة السر الحالية غلط" },
   PHONE_TAKEN: { status: 409, message: "هالرقم مسجّل من قبل" },
   INVITE_INVALID: { status: 400, message: "رابط الدعوة غلط أو انتهت مدته" },
+
+  // Administration
+  NAME_TAKEN: { status: 409, message: "هالاسم موجود من قبل" },
+  IN_USE: { status: 409, message: "ما بينحذف لأنو مستعمل، فيك توقّفه" },
 
   // Cart
   CART_EMPTY: { status: 400, message: "سلتك فاضية" },

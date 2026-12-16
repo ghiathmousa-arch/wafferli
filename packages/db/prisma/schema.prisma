@@ -164,7 +164,8 @@ model User {
   devices          Device[]
   addresses        Address[]
   storeMembers     StoreMember[]
-  invitesCreated   Invite[]
+  invitesCreated   Invite[]          @relation("InviteCreator")
+  inviteUsed       Invite?           @relation("InviteUser")
   orders           Order[]           @relation("OrderCustomer")
   courierOrders    Order[]           @relation("OrderCourier")
   orderEvents      OrderEvent[]
@@ -255,6 +256,8 @@ model Brand {
   status           BrandStatus @default(PENDING)
   trusted          Boolean     @default(false)
   policyText       String?
+  submittedAt      DateTime? // waiting for an admin since then; only used while PENDING
+  reviewNote       String? // what the admin asked to change, or why the store was refused
   acceptedPayments String[]    @default(["CASH"])
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
@@ -354,10 +357,14 @@ model Invite {
   createdById String
   expiresAt   DateTime
   usedAt      DateTime?
+  usedById    String?   @unique
+  revokedAt   DateTime?
+  note        String? // who the link was meant for, only for admins
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  createdBy User @relation(fields: [createdById], references: [id])
+  createdBy User  @relation("InviteCreator", fields: [createdById], references: [id])
+  usedBy    User? @relation("InviteUser", fields: [usedById], references: [id])
 
   @@index([createdById])
 }
@@ -419,6 +426,8 @@ model Offer {
   endsAt          DateTime? // null = no end date
   soldOut         Boolean      @default(false)
   reviewStatus    ReviewStatus @default(PENDING)
+  reviewReason    String? // a code of OFFER_REJECT_REASONS in packages/shared
+  reviewNote      String?
   hidden          Boolean      @default(false)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
