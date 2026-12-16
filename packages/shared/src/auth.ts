@@ -29,11 +29,19 @@ export const loginSchema = z.object({
   password: z.string().min(1, "اكتب كلمة السر").max(128),
 });
 
+export const changePasswordSchema = z
+  .object({ currentPassword: loginSchema.shape.password, newPassword: passwordSchema })
+  .refine(({ currentPassword, newPassword }) => currentPassword !== newPassword, {
+    path: ["newPassword"],
+    error: "اختار كلمة سر جديدة غير القديمة",
+  });
+
 /** The app sends its refresh token in the body; the panels use a cookie instead. */
 export const refreshSchema = z.object({ refreshToken: z.string().min(20).max(200).optional() });
 export const logoutSchema = refreshSchema;
 
 export type RegisterInput = z.input<typeof registerSchema>;
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
 export type LoginInput = z.input<typeof loginSchema>;
 
 export interface AuthUser {

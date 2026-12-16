@@ -3,6 +3,7 @@
 import { getPrisma } from "@wafferli/db";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { POST as changePassword } from "@/app/api/v1/auth/change-password/route";
 import { POST as login } from "@/app/api/v1/auth/login/route";
 import { POST as logout } from "@/app/api/v1/auth/logout/route";
 import { POST as refresh } from "@/app/api/v1/auth/refresh/route";
@@ -116,18 +117,68 @@ describe.skipIf(!databaseUrl)("auth against a real database", () => {
     expect(second.status).toBe(200);
     expect(second.body.data.tokens.refreshToken).not.toBe(tokens.refreshToken);
 
+    // A lost answer: the same request again gives the same pair.
+    const repeated = await refreshApp(tokens.refreshToken);
+    expect(repeated.body.data.tokens).toEqual(second.body.data.tokens);
+
+    // 31 seconds later it can only be a copy.
+    await getPrisma().session.update({
+      where: { refreshTokenHash: hashToken(tokens.refreshToken) },
+      data: { revokedAt: new Date(Date.now() - 31_000) },
+    });
     expect((await refreshApp(tokens.refreshToken)).body.error.code).toBe("SESSION_EXPIRED");
     expect((await refreshApp(second.body.data.tokens.refreshToken)).status).toBe(401);
     expect((await refreshApp(other.data.tokens.refreshToken)).status).toBe(200);
   });
 
-  it("lets only one of two simultaneous refreshes through", async () => {
-    const { tokens } = await registerApp("device-race");
+  it("gives two simultaneous refreshes the same pair and one session", async () => {
+    const { user, tokens } = await registerApp("device-race");
     const results = await Promise.all([
       refreshApp(tokens.refreshToken),
       refreshApp(tokens.refreshToken),
     ]);
-    expect(results.filter(({ status }) => status === 200).length).toBe(1);
+    expect(results.map(({ status }) => status)).toEqual([200, 200]);
+    expect(results[0]?.body.data.tokens).toEqual(results[1]?.body.data.tokens);
+    const active = { userId: user.id, revokedAt: null };
+    expect(await getPrisma().session.count({ where: active })).toBe(1);
+  });
+
+  describe("change-password", () => {
+    const NEW_PASSWORD = "another-password";
+    const change = async (accessToken: string, currentPassword: string, newPassword: string) => {
+      const body = { currentPassword, newPassword };
+      const call = app("auth/change-password", body, "device-chg1");
+      call.headers.set("authorization", `Bearer ${accessToken}`);
+      const response = await changePassword(call, {});
+      return { status: response.status, body: await response.json() };
+    };
+
+    it("is the way out of a temporary password and ends all other sessions", async () => {
+      const { user, phone, tokens } = await registerApp("device-chg1");
+      const prisma = getPrisma();
+      await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: true } });
+
+      const changed = await change(tokens.accessToken, PASSWORD, NEW_PASSWORD);
+      expect(changed.status).toBe(200);
+      expect(changed.body.data.user.mustChangePassword).toBe(false);
+
+      expect((await refreshApp(changed.body.data.tokens.refreshToken)).status).toBe(200);
+      expect((await refreshApp(tokens.refreshToken)).status).toBe(401);
+      const signIn = async (password: string) =>
+        (await login(app("auth/login", { phone, password }), {})).status;
+      expect(await signIn(PASSWORD)).toBe(401);
+      expect(await signIn(NEW_PASSWORD)).toBe(200);
+    });
+
+    it("refuses a wrong, repeated or short password and limits guesses", async () => {
+      const { tokens } = await registerApp("device-chg2");
+      const code = async (current: string, next: string) =>
+        (await change(tokens.accessToken, current, next)).body.error?.code;
+      expect(await code(PASSWORD, PASSWORD)).toBe("VALIDATION_ERROR");
+      expect(await code(PASSWORD, "short")).toBe("VALIDATION_ERROR");
+      for (let i = 0; i < 5; i++) expect(await code("x", NEW_PASSWORD)).toBe("WRONG_PASSWORD");
+      expect(await code(PASSWORD, NEW_PASSWORD)).toBe("RATE_LIMITED");
+    });
   });
 
   it("ends the session in the database on sign-out", async () => {
@@ -165,6 +216,19 @@ describe.skipIf(!databaseUrl)("auth against a real database", () => {
     expect(good.status).toBe(200);
     expect((await good.json()).data).not.toHaveProperty("tokens");
     expect(good.cookies.get("wf_refresh")?.value).not.toBe(value("wf_refresh"));
+
+    const changed = await changePassword(
+      web(
+        "auth/change-password",
+        { currentPassword: PASSWORD, newPassword: "another-password" },
+        // An app header must not turn the cookie into readable tokens.
+        { cookie, "X-CSRF-Token": value("wf_csrf"), "X-App-Version": "1.0.0" },
+      ),
+      {},
+    );
+    expect(changed.status).toBe(200);
+    expect((await changed.json()).data).not.toHaveProperty("tokens");
+    expect(changed.cookies.get("wf_refresh")?.value).toBeTruthy();
   });
 
   it("uses an invite once, and not when expired", async () => {
@@ -224,12 +288,11 @@ describe.skipIf(!databaseUrl)("auth against a real database", () => {
     expect((await read(bob.tokens.accessToken)).status).toBe(404);
 
     const asStore = (userId: string) => {
-      const auth = { userId, role: "STORE_OWNER" as const };
-      return prisma.order.findFirst({ where: { id: order.id, ...ownedByStore(auth) } });
+      return prisma.order.findFirst({ where: { id: order.id, ...ownedByStore({ userId }) } });
     };
     expect(await asStore("seed-owner-sham")).not.toBeNull();
     expect(await asStore("seed-owner-yasmin")).toBeNull();
-    const yasmin = { userId: "seed-owner-yasmin", role: "STORE_OWNER" as const };
+    const yasmin = { userId: "seed-owner-yasmin" };
     await expect(requireBrandMember(yasmin, "seed-brand-yasmin")).resolves.toBeUndefined();
     await expect(requireBrandMember(yasmin, "seed-brand-sham")).rejects.toThrow("NOT_FOUND");
   });

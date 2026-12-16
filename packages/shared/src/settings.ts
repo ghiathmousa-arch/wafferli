@@ -13,7 +13,7 @@ export const SETTINGS = {
     }),
     default: { remindStore: 3, alertAdmin: 7, autoCancel: 15 },
   },
-  autoConfirmHours: { schema: z.int().positive(), default: 24 },
+  autoConfirmHours: { schema: z.int().positive(), default: 2 },
   tempBanDays: { schema: z.int().positive(), default: 7 },
   openOrderLimits: {
     schema: z.object({

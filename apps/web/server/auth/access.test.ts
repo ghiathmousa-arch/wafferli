@@ -7,7 +7,7 @@ import { requireAuth } from "./guards";
 import { ownedByStore } from "./ownership";
 import { hashPassword } from "./password";
 import { rotateSession } from "./sessions";
-import { signAccessToken } from "./tokens";
+import { hashToken, nextRefreshToken, signAccessToken } from "./tokens";
 
 const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
@@ -51,6 +51,7 @@ describe("requireAuth", () => {
     expect(await requireAuth(await call("u1"), ["CUSTOMER"])).toEqual({
       userId: "u1",
       role: "CUSTOMER",
+      viaCookie: false,
     });
     await expect(requireAuth(await call("u1"), ["STORE_OWNER", "ADMIN"])).rejects.toThrow(
       "FORBIDDEN",
@@ -65,6 +66,13 @@ describe("requireAuth", () => {
   ])("refuses %s although the token is still valid", async (_name, user, code) => {
     db.user.findUnique.mockResolvedValue(user);
     await expect(requireAuth(await call("u1"), ["CUSTOMER"])).rejects.toThrow(code);
+  });
+
+  it("lets a temporary password through only where it can be changed", async () => {
+    db.user.findUnique.mockResolvedValue({ ...account, mustChangePassword: true });
+    const options = { allowTemporaryPassword: true };
+    const auth = await requireAuth(await call("u1", { cookie: true }), ["CUSTOMER"], options);
+    expect(auth.viaCookie).toBe(true);
   });
 
   it("refuses no token and a bad token", async () => {
@@ -111,7 +119,7 @@ describe("ownership", () => {
   });
 
   it("limits stores to brands they are members of", () => {
-    expect(ownedByStore({ userId: "owner-a", role: "STORE_OWNER" })).toEqual({
+    expect(ownedByStore({ userId: "owner-a" })).toEqual({
       brand: { deletedAt: null, members: { some: { userId: "owner-a" } } },
     });
   });
@@ -126,8 +134,13 @@ describe("login limits", () => {
     userAgent: null,
     ip: "ip-0",
   };
-  const attempt = (phone: string, password: string, ip: string) =>
-    verifyLogin({ phone, password }, { ...client, ip }).then(
+  let lastDevice = 0;
+  // A new device each time unless given, so that each test meets one limit only.
+  const attempt = (phone: string, password: string, ip: string, deviceId?: string) =>
+    verifyLogin(
+      { phone, password },
+      { ...client, ip, deviceId: deviceId ?? `device-${lastDevice++}` },
+    ).then(
       () => "OK",
       (error: Error) => error.message,
     );
@@ -149,10 +162,21 @@ describe("login limits", () => {
     expect(await attempt("0900000003", "right-password", "ip-29")).toBe("RATE_LIMITED");
   });
 
-  it("stops after 5 failures per IP, on any phone", async () => {
+  it("stops after 5 failures per device, on any phone and IP", async () => {
     db.user.findUnique.mockResolvedValue(null);
     for (let i = 0; i < 5; i++) {
-      expect(await attempt(`090000001${i}`, "x", "ip-3")).toBe("INVALID_CREDENTIALS");
+      expect(await attempt(`090000002${i}`, "x", `ip-8${i}`, "bad-device")).toBe(
+        "INVALID_CREDENTIALS",
+      );
+    }
+    expect(await attempt("0900000029", "x", "ip-89", "bad-device")).toBe("RATE_LIMITED");
+    expect(await attempt("0900000029", "x", "ip-89", "good-device")).toBe("INVALID_CREDENTIALS");
+  });
+
+  it("stops one IP only after 30 failures", async () => {
+    db.user.findUnique.mockResolvedValue(null);
+    for (let i = 0; i < 30; i++) {
+      expect(await attempt(`09000001${10 + i}`, "x", "ip-3")).toBe("INVALID_CREDENTIALS");
     }
     expect(await attempt("0900000019", "x", "ip-3")).toBe("RATE_LIMITED");
   });
@@ -166,27 +190,46 @@ describe("login limits", () => {
     }
   });
 
-  it("locks an admin for 5 minutes after 3 failures and alerts once", async () => {
-    const passwordHash = await hashPassword("right-password");
-    db.user.findUnique.mockResolvedValue({
-      ...account,
-      id: "admin-1",
-      role: "ADMIN",
-      passwordHash,
+  describe("admins", () => {
+    const admin = async (id: string) => {
+      const passwordHash = await hashPassword("right-password");
+      db.user.findUnique.mockResolvedValue({ ...account, id, role: "ADMIN", passwordHash });
+      return (password: string, ip: string) => attempt("0911000001", password, ip);
+    };
+
+    it("locks for 15 minutes after 3 failures, for that IP only, and alerts once", async () => {
+      const signIn = await admin("admin-1");
+      const now = vi.spyOn(Date, "now");
+      const start = performance.timeOrigin + performance.now();
+      now.mockReturnValue(start);
+
+      for (let i = 0; i < 3; i++) {
+        expect(await signIn("x", "ip-thief")).toBe("INVALID_CREDENTIALS");
+      }
+      expect(await signIn("right-password", "ip-thief")).toBe("RATE_LIMITED");
+      expect(await signIn("right-password", "ip-home")).toBe("OK");
+      expect(alertAdmin).toHaveBeenCalledOnce();
+
+      now.mockReturnValue(start + 15 * 60 * 1000 - 1);
+      expect(await signIn("right-password", "ip-thief")).toBe("RATE_LIMITED");
+      now.mockReturnValue(start + 15 * 60 * 1000 + 1);
+      expect(await signIn("right-password", "ip-thief")).toBe("OK");
+      now.mockRestore();
     });
-    const now = vi.spyOn(Date, "now");
-    const start = performance.timeOrigin + performance.now();
-    now.mockReturnValue(start);
 
-    for (let i = 0; i < 3; i++) {
-      expect(await attempt("0911000001", "x", `ip-5${i}`)).toBe("INVALID_CREDENTIALS");
-    }
-    expect(await attempt("0911000001", "right-password", "ip-59")).toBe("RATE_LIMITED");
-    expect(alertAdmin).toHaveBeenCalledOnce();
-
-    now.mockReturnValue(start + 5 * 60 * 1000 + 1);
-    expect(await attempt("0911000001", "right-password", "ip-59")).toBe("OK");
-    now.mockRestore();
+    it("alerts once, without any lock, when failures come from several IPs", async () => {
+      const signIn = await admin("admin-2");
+      await signIn("x", "ip-a");
+      await signIn("x", "ip-a");
+      await signIn("x", "ip-b");
+      expect(alertAdmin).not.toHaveBeenCalled();
+      await signIn("x", "ip-c");
+      await signIn("x", "ip-d");
+      expect(alertAdmin).toHaveBeenCalledOnce();
+      for (const ip of ["ip-a", "ip-d", "ip-home"]) {
+        expect(await signIn("right-password", ip)).toBe("OK");
+      }
+    });
   });
 
   it("tells a banned user only after the right password", async () => {
@@ -212,18 +255,46 @@ describe("refresh token reuse", () => {
     data: { revokedAt: expect.any(Date) },
   };
 
-  it("ends every session of the device when a used token comes back", async () => {
-    db.session.findUnique.mockResolvedValue({ ...session, revokedAt: new Date() });
-    await expect(rotateSession("used")).rejects.toThrow("SESSION_EXPIRED");
+  const ago = (seconds: number) => new Date(Date.now() - seconds * 1000);
+  /** Answers by token, like the database. */
+  const store = (rows: Record<string, typeof session>) =>
+    db.session.findUnique.mockImplementation(
+      async ({ where }: { where: { refreshTokenHash: string } }) =>
+        Object.entries(rows).find(([token]) => hashToken(token) === where.refreshTokenHash)?.[1] ??
+        null,
+    );
+
+  it("repeats the same pair within 30 seconds", async () => {
+    store({ old: { ...session, revokedAt: ago(29) }, [nextRefreshToken("old")]: session });
+    const first = await rotateSession("old");
+    expect(first.tokens.refreshToken).toBe(nextRefreshToken("old"));
+    expect(await rotateSession("old")).toEqual(first);
+    expect(db.session.updateMany).not.toHaveBeenCalled();
+    expect(db.session.create).not.toHaveBeenCalled();
+  });
+
+  it("ends every session of the device after 30 seconds", async () => {
+    store({ old: { ...session, revokedAt: ago(31) }, [nextRefreshToken("old")]: session });
+    await expect(rotateSession("old")).rejects.toThrow("SESSION_EXPIRED");
     expect(db.session.updateMany).toHaveBeenCalledExactlyOnceWith(endsDevice);
   });
 
-  it("treats the loser of two simultaneous refreshes as reuse", async () => {
-    db.session.findUnique.mockResolvedValue(session);
-    db.$transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
-    db.session.updateMany.mockResolvedValueOnce({ count: 0 });
-    await expect(rotateSession("raced")).rejects.toThrow("SESSION_EXPIRED");
-    expect(db.session.create).not.toHaveBeenCalled();
-    expect(db.session.updateMany).toHaveBeenLastCalledWith(endsDevice);
+  it("gives the pair that is valid now when the next one was exchanged too", async () => {
+    const second = nextRefreshToken("old");
+    const third = nextRefreshToken(second);
+    store({
+      old: { ...session, revokedAt: ago(20) },
+      [second]: { ...session, revokedAt: ago(5) },
+      [third]: session,
+    });
+    expect((await rotateSession("old")).tokens.refreshToken).toBe(third);
+  });
+
+  it("gives no second chance after a sign-out or to a banned user", async () => {
+    store({ old: { ...session, revokedAt: ago(1) } });
+    await expect(rotateSession("old")).rejects.toThrow("SESSION_EXPIRED");
+    const banned = { ...session, user: { ...account, status: "BANNED" } };
+    store({ old: { ...banned, revokedAt: ago(1) }, [nextRefreshToken("old")]: banned });
+    await expect(rotateSession("old")).rejects.toThrow("ACCOUNT_BANNED");
   });
 });

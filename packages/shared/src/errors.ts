@@ -21,6 +21,8 @@ export const ERRORS = {
   FORBIDDEN: { status: 403, message: "ما عندك صلاحية لهالشي" },
   ACCOUNT_BANNED: { status: 403, message: "حسابك موقوف، تواصل معنا" },
   PASSWORD_CHANGE_REQUIRED: { status: 403, message: "لازم تغيّر كلمة السر أول" },
+  // 400, not 401: the session is fine, so the app must not try to refresh it.
+  WRONG_PASSWORD: { status: 400, message: "كلمة السر الحالية غلط" },
   PHONE_TAKEN: { status: 409, message: "هالرقم مسجّل من قبل" },
   INVITE_INVALID: { status: 400, message: "رابط الدعوة غلط أو انتهت مدته" },
 

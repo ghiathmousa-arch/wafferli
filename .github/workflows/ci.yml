@@ -67,6 +67,7 @@ jobs:
 
       - run: pnpm build
 
+      # TODO: remove continue-on-error once Prisma ships a version with the fix.
       # Reports only, for now: the one high advisory (effect, through the Prisma
       # CLI) has no fix in our pinned Prisma version. See docs/REQUESTS.md.
       - name: Audit dependencies
