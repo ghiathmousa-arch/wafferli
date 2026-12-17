@@ -20,9 +20,9 @@ describe("isNewCustomer", () => {
 });
 
 describe("getOpenOrderLimit", () => {
-  it("defaults to 1 for new and 2 for trusted customers", () => {
+  it("defaults to 1 for new and 3 for trusted customers", () => {
     expect(getOpenOrderLimit(true)).toBe(1);
-    expect(getOpenOrderLimit(false)).toBe(2);
+    expect(getOpenOrderLimit(false)).toBe(3);
   });
 
   it("uses the admin's limits", () => {

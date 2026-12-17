@@ -12,6 +12,8 @@ import { POST as sign } from "@/app/api/v1/store/uploads/sign/route";
 import { call, databaseUrl, TestWorld, type TestUser } from "@/server/testing/api";
 
 const PIZZA = { title: "بيتزا مارغريتا", kind: "DISCOUNT", priceBefore: 500, priceAfter: 400 };
+const image = (brandId: string) =>
+  `https://res.cloudinary.com/demo/image/upload/v1/wafferli/stores/${brandId}/0b0e7a51-3c5c-4a3e-9d0e-0123456789ab.webp`;
 const SIZE = {
   name: "الحجم",
   required: true,
@@ -26,17 +28,24 @@ describe.skipIf(!databaseUrl)("store offers", () => {
   let owner: TestUser;
   let brandId: string;
   let stranger: TestUser;
+  let strangerBrandId: string;
 
   beforeAll(async () => {
     world = new TestWorld();
     admin = await world.user("ADMIN");
     ({ owner, brandId } = await world.store());
-    ({ owner: stranger } = await world.store());
+    ({ owner: stranger, brandId: strangerBrandId } = await world.store());
   });
-  beforeEach(() => void vi.stubEnv("CLOUDINARY_CLOUD_NAME", ""));
+  beforeEach(() => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo");
+    vi.stubEnv("CLOUDINARY_API_KEY", "key");
+    vi.stubEnv("CLOUDINARY_API_SECRET", "secret");
+  });
   afterAll(() => world.cleanUp());
 
-  const create = (body: object, as = owner) => call(createOffer, { as, body });
+  /** With an image of `owner`'s store, unless the body has its own. */
+  const create = (body: object, as = owner) =>
+    call(createOffer, { as, body: { imageUrl: image(brandId), ...body } });
   const read = (id: string, as = owner) => call(offer.GET, { as, params: { id } });
   const patch = (id: string, body: object, as = owner) =>
     call(offer.PATCH, { as, method: "PATCH", body, params: { id } });
@@ -92,6 +101,8 @@ describe.skipIf(!databaseUrl)("store offers", () => {
     ["endsAt", { startsAt: "2030-01-02T00:00:00Z", endsAt: "2030-01-01T00:00:00Z" }],
     ["description", { description: "x".repeat(1001) }],
     ["optionGroupIds", { optionGroupIds: ["missing"] }],
+    ["imageUrl", { imageUrl: undefined }],
+    ["imageUrl", { imageUrl: null }],
   ])("refuses a wrong %s: %o", async (field, change) => {
     const { code, details } = await create({ ...PIZZA, ...change });
     expect(code).toBe("VALIDATION_ERROR");
@@ -188,11 +199,12 @@ describe.skipIf(!databaseUrl)("store offers", () => {
     const trust = (value: boolean, as = admin) =>
       call(patchStore, { as, method: "PATCH", body: { trusted: value }, params: { id } });
     expect((await trust(true, trusted)).code).toBe("FORBIDDEN");
-    const waiting = (await create(PIZZA, trusted)).data.id;
+    const pizza = { ...PIZZA, imageUrl: image(id) };
+    const waiting = (await create(pizza, trusted)).data.id;
     expect((await trust(true)).data.trusted).toBe(true);
     await trust(true); // no second entry in the log
 
-    const { data } = await create(PIZZA, trusted);
+    const { data } = await create(pizza, trusted);
     expect(data.state).toBe("LIVE");
     expect((await patch(data.id, { priceAfter: 300 }, trusted)).data).toMatchObject({
       state: "LIVE",
@@ -246,7 +258,10 @@ describe.skipIf(!databaseUrl)("store offers", () => {
     expect((await putGroup(mine, SIZE, stranger)).code).toBe("NOT_FOUND");
     expect((await call(group.DELETE, { ...remove, params: { id: mine } })).code).toBe("NOT_FOUND");
     expect((await call(groups.GET, { as: stranger })).data).toEqual([]);
-    const stolen = await create({ ...PIZZA, optionGroupIds: [mine] }, stranger);
+    const stolen = await create(
+      { ...PIZZA, imageUrl: image(strangerBrandId), optionGroupIds: [mine] },
+      stranger,
+    );
     expect(stolen.details.fields).toHaveProperty("optionGroupIds");
     expect((await read(id)).data.priceAfter).toBe(400);
     for (const as of [admin, await world.user("CUSTOMER")]) {
@@ -337,21 +352,14 @@ describe.skipIf(!databaseUrl)("store offers", () => {
   });
 
   describe("images", () => {
-    const image = (brand: string) =>
-      `https://res.cloudinary.com/demo/image/upload/v1/wafferli/stores/${brand}/0b0e7a51-3c5c-4a3e-9d0e-0123456789ab.webp`;
-    const configure = () => {
-      vi.stubEnv("CLOUDINARY_CLOUD_NAME", "demo");
-      vi.stubEnv("CLOUDINARY_API_KEY", "key");
-      vi.stubEnv("CLOUDINARY_API_SECRET", "secret");
-    };
-
     it("answers clearly while Cloudinary is not configured", async () => {
+      vi.stubEnv("CLOUDINARY_CLOUD_NAME", "");
       const answer = await call(sign, { as: owner, method: "POST" });
       expect(answer).toMatchObject({ status: 503, code: "UPLOADS_NOT_CONFIGURED" });
+      expect((await create(PIZZA)).code).toBe("UPLOADS_NOT_CONFIGURED");
     });
 
     it("signs for the caller's own folder, 30 times an hour", async () => {
-      configure();
       for (let i = 0; i < 30; i++) {
         const { data } = await call(sign, { as: stranger, method: "POST" });
         expect(data.fields.public_id).not.toContain(brandId);
@@ -362,18 +370,29 @@ describe.skipIf(!databaseUrl)("store offers", () => {
     });
 
     it("accepts only images of this store, for offers and the logo", async () => {
-      configure();
-      const { data } = await create({ ...PIZZA, imageUrl: image(brandId) });
+      const { data } = await create(PIZZA);
       expect(data.imageUrl).toBe(image(brandId));
       for (const imageUrl of [image("other"), "https://evil.test/a.webp"]) {
         expect((await create({ ...PIZZA, imageUrl })).code).toBe("INVALID_IMAGE");
         expect((await patch(data.id, { imageUrl })).code).toBe("INVALID_IMAGE");
       }
+      expect((await patch(data.id, { imageUrl: null })).details.fields).toHaveProperty("imageUrl");
+      const other = image(brandId).replace("0b0e7a51", "1c1f8b62");
+      expect((await patch(data.id, { imageUrl: other })).data.imageUrl).toBe(other);
       const logo = (logoUrl: string | null) =>
         call(settings.PATCH, { as: owner, method: "PATCH", body: { logoUrl } });
       expect((await logo(image("other"))).code).toBe("INVALID_IMAGE");
       expect((await logo(image(brandId))).data.logoUrl).toBe(image(brandId));
       expect((await logo(null)).data.logoUrl).toBeNull();
+    });
+
+    it("asks for an image when an offer from before the rule is edited", async () => {
+      const { id } = (await create(PIZZA)).data;
+      await getPrisma().offer.update({ where: { id }, data: { imageUrl: null } });
+      expect((await patch(id, { hidden: true })).data.hidden).toBe(true);
+      expect((await patch(id, { priceAfter: 300 })).details.fields).toHaveProperty("imageUrl");
+      const fixed = await patch(id, { priceAfter: 300, imageUrl: image(brandId) });
+      expect(fixed.data).toMatchObject({ priceAfter: 300, imageUrl: image(brandId) });
     });
   });
 });

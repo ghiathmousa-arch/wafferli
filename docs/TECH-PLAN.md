@@ -97,7 +97,7 @@ wafferli/
 |  | `Invite` | tokenHash، createdById، expiresAt، usedAt، usedById، revokedAt، note |
 |  | `LoyaltyProgram` | brandId، everyN، rewardType (PERCENT، FREE\_DELIVERY)، percent، maxDiscount، active |
 | العروض | `Category`، `Area` | يديرهن الأدمن |
-|  | `Offer` | brandId، title، titleNormalized، description، imageUrl، kind (DISCOUNT، FIXED)، priceBefore، priceAfter، startsAt، endsAt، soldOut، reviewStatus (PENDING، APPROVED، REJECTED)، reviewReason، reviewNote، hidden |
+|  | `Offer` | brandId، title، titleNormalized، description، imageUrl (إجباري عند الإضافة، وبيتبدّل بس ما بينشال)، kind (DISCOUNT، FIXED)، priceBefore، priceAfter، startsAt، endsAt، soldOut، reviewStatus (PENDING، APPROVED، REJECTED)، reviewReason، reviewNote، hidden |
 |  | `OptionGroup` | brandId، name، required، minSelect، maxSelect (قابلة لإعادة الاستخدام) |
 |  | `OptionValue` | groupId، name، extraPrice |
 |  | `OfferOptionGroup` | offerId، groupId، sortOrder |
@@ -105,7 +105,7 @@ wafferli/
 |  | `OrderItem` | orderId، offerId، titleSnapshot، unitPriceSnapshot، quantity، lineTotal |
 |  | `OrderItemOption` | orderItemId، groupNameSnapshot، valueNameSnapshot، extraPriceSnapshot |
 |  | `OrderEvent` | orderId، fromStatus، toStatus، actorId، actorType (CUSTOMER، STORE، ADMIN، SYSTEM)، reason، responsibility (CUSTOMER، STORE، PLATFORM، NONE)، createdAt |
-| بعد الطلب | `Complaint` | orderId، customerId، reason، details، photoUrl، status (OPEN، IN\_PROGRESS، RESOLVED)، adminNote، responsibility |
+| بعد الطلب | `Complaint` | orderId، customerId، reason (كود من `COMPLAINT_REASONS` بـ `packages/shared`)، details، photoUrl، status (OPEN، IN\_PROGRESS، RESOLVED)، adminNote، responsibility |
 |  | `Rating` | orderId (فريد)، customerId، brandId، stars، comment |
 |  | `StoreViolation` | brandId، orderId، type، severity، note |
 | التفاعل | `Follow` | customerId، brandId |
@@ -278,9 +278,9 @@ wafferli/
 
 | المهمة | متى بتنجدول | شو بتعمل |
 | --- | --- | --- |
-| تصعيد 1 | مع الطلب، بعد T1 (مثلاً 3 دقايق) | إذا لسا NEW: إشعار تاني للمحل |
-| تصعيد 2 | مع الطلب، بعد T2 (مثلاً 7 دقايق) | إذا لسا NEW: تنبيه تيليغرام للأدمن مع رقم المحل |
-| إلغاء تلقائي | مع الطلب، بعد T3 (مثلاً 15 دقيقة) | إذا لسا NEW: AUTO\_CANCELLED + إشعار اعتذار للزبون |
+| تصعيد 1 | مع الطلب، بعد T1 (مبدئياً 3 دقايق) | إذا لسا NEW: إشعار تاني للمحل |
+| تصعيد 2 | مع الطلب، بعد T2 (مبدئياً 5 دقايق) | إذا لسا NEW: تنبيه تيليغرام للأدمن مع رقم المحل |
+| إلغاء تلقائي | مع الطلب، بعد T3 (مبدئياً 10 دقايق) | إذا لسا NEW: AUTO\_CANCELLED + إشعار اعتذار للزبون |
 | تأكيد تلقائي | مع HANDED\_OVER، بعد ساعتين (إعداد) | إذا لسا HANDED\_OVER: CONFIRMED |
 | عرض اليوم | Cron يومي بآخر الليل | يختار تصنيف الغد (أو ياخد المجدول) ويجهّز إشعار الصبح |
 | محلات غير نشطة | مع Cron اليومي | يحوّل لـ INACTIVE يلي فاته عدة طلبات متتالية أو ما فتح لوحته من مدة |
@@ -483,3 +483,8 @@ wafferli/
 | 2026-12-17 | قرار غياث: تعديل السعر الجماعي بيتطبّق فوراً بلا مراجعة، وبينكتب بـ `AdminAuditLog`. الأسعار بتتدوّر لأقرب 5 ليرات |
 | 2026-12-17 | قرار غياث: `Brand.trusted`: عروض المحل الموثوق وتعديلاته بتنزل بلا مراجعة. الأدمن بيشغّله بـ `PATCH /admin/stores/:id`، وكل عملية بتنكتب بالسجل |
 | 2026-12-17 | `AdminAuditLog.adminId` بيحمل كمان رقم صاحب المحل، للعمليات يلي بتنزل بلا مراجعة |
+| 2026-12-17 | قرار غياث: صورة العرض إجبارية. عند التعديل بتتبدّل بس ما بتنشال. العمود `Offer.imageUrl` بيضل يقبل الفاضي بالقاعدة (بلا migration)، والفحص بـ `shared` و`core` |
+| 2026-12-17 | قرار غياث: التصعيد 3 و5 و10 دقايق (بدل 3 و7 و15)، والتأكيد التلقائي بيضل ساعتين |
+| 2026-12-17 | قرار غياث: الطلبات المفتوحة: 1 للزبون الجديد و3 للموثوق (بدل 2) |
+| 2026-12-17 | قرار غياث: أسباب الشكوى موحّدة بـ `COMPLAINT_REASONS`، و`Complaint.reason` بيحفظ الكود. كل سبب إلو مسؤول مبدئي، والأدمن بيحدد المسؤول النهائي |
+| 2026-12-17 | قرار غياث: دخول الأدمن بيضل برقم الموبايل |
