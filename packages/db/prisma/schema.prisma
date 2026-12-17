@@ -359,7 +359,9 @@ model Invite {
   usedAt      DateTime?
   usedById    String?   @unique
   revokedAt   DateTime?
-  note        String? // who the link was meant for, only for admins
+  storeName   String? // who the link is meant for; they fill the registration form
+  phone       String?
+  note        String? // only for admins
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -389,6 +391,7 @@ model LoyaltyProgram {
 model Category {
   id        String   @id @default(cuid())
   name      String   @unique
+  icon      String   @default("tag") // a name from CATEGORY_ICONS in packages/shared
   sortOrder Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -401,6 +404,7 @@ model Category {
 model Area {
   id        String   @id @default(cuid())
   name      String   @unique
+  aliases   String[] @default([]) // other names people search it by
   sortOrder Int      @default(0)
   active    Boolean  @default(true)
   createdAt DateTime @default(now())

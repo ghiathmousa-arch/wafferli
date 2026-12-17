@@ -1,7 +1,7 @@
 import type { Prisma } from "@wafferli/db";
 
 export type AuditAction =
-  | `${"category" | "area"}.${"create" | "update" | "delete"}`
+  | `${"category" | "area"}.${"create" | "update" | "delete" | "reorder"}`
   | "invite.create"
   | "invite.revoke"
   | "store.approve"

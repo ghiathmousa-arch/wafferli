@@ -8,6 +8,7 @@ const TONES = {
   solid: "bg-brand-500 text-white",
   grey: "bg-disabled-fill text-ink-soft [--dot:var(--color-ink-muted)]",
   red: "bg-danger-100 text-danger-600",
+  dark: "bg-ink text-white",
   yellow: "bg-warning-100 text-warning-800 [--dot:#ca8a04]",
 } as const;
 export type ChipTone = keyof typeof TONES;

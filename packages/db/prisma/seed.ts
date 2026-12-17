@@ -13,16 +13,17 @@ if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "product
 
 const prisma = createPrismaClient(url);
 
-const CATEGORIES = [
-  "مطاعم",
-  "حلويات",
-  "قهوة ومشروبات",
-  "سوبرماركت",
-  "ألبسة",
-  "إلكترونيات",
-  "تجميل وعناية",
-  "خدمات",
-];
+const CATEGORY_ICONS = {
+  مطاعم: "bag",
+  حلويات: "star",
+  "قهوة ومشروبات": "heart",
+  سوبرماركت: "store",
+  ألبسة: "tag",
+  إلكترونيات: "image",
+  "تجميل وعناية": "file",
+  خدمات: "cog",
+};
+const CATEGORIES = Object.keys(CATEGORY_ICONS);
 
 const AREAS = [
   "المزة",
@@ -235,12 +236,12 @@ async function main() {
 
   await prisma.$transaction(
     async (tx) => {
-      for (const [i, name] of CATEGORIES.entries()) {
+      for (const [i, [name, icon]] of Object.entries(CATEGORY_ICONS).entries()) {
         const id = categoryId(name);
         await tx.category.upsert({
           where: { id },
-          update: { name, sortOrder: i },
-          create: { id, name, sortOrder: i },
+          update: { name, icon, sortOrder: i },
+          create: { id, name, icon, sortOrder: i },
         });
       }
       for (const [i, name] of AREAS.entries()) {

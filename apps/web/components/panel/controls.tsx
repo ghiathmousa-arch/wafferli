@@ -10,12 +10,15 @@ export function Toggle({
   onChange,
   label,
   tone = "brand",
+  small = false,
   disabled = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
   tone?: "brand" | "red" | "green";
+  /** The admin's size. */
+  small?: boolean;
   disabled?: boolean;
 }) {
   const on = { brand: "bg-brand-500", red: "bg-danger-600", green: "bg-success-600" }[tone];
@@ -29,14 +32,16 @@ export function Toggle({
       onClick={() => onChange(!checked)}
       // The invisible edge makes the target 44px high without changing the look.
       className={cn(
-        "focus-ring relative h-8 w-[52px] shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 disabled:opacity-60",
+        "focus-ring relative shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 disabled:opacity-60",
+        small ? "h-[26px] w-11 before:-inset-y-[9px]" : "h-8 w-[52px] before:-inset-y-1.5",
         checked ? on : "bg-line-strong",
       )}
     >
       <span
         className={cn(
-          "absolute top-1 size-6 rounded-full bg-white shadow-[0_1px_3px_rgba(31,18,53,0.3)] transition-[right] motion-reduce:transition-none",
-          checked ? "right-6" : "right-1",
+          "absolute rounded-full bg-white shadow-[0_1px_3px_rgba(31,18,53,0.3)] transition-[right] motion-reduce:transition-none",
+          small ? "top-[3px] size-5" : "top-1 size-6",
+          checked ? (small ? "right-[21px]" : "right-6") : small ? "right-[3px]" : "right-1",
         )}
       />
     </button>
@@ -119,7 +124,7 @@ export function Checkbox({
       <span
         aria-hidden="true"
         className={cn(
-          "inline-flex size-[22px] shrink-0 items-center justify-center rounded-md border-2 text-white",
+          "inline-flex size-[22px] shrink-0 items-center justify-center rounded-[6px] border-2 text-white",
           checked ? "border-brand-500 bg-brand-500" : "border-line-strong bg-white",
         )}
       >

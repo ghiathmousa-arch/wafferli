@@ -23,6 +23,14 @@ export const registerSchema = z.object({
   inviteToken: z.string().min(20).max(200).optional(),
 });
 
+/** What an invite link says before anybody signs up with it. */
+export const inviteTokenSchema = z.object({ token: z.string().min(20).max(200) });
+export interface InviteDetails {
+  storeName: string | null;
+  phone: string | null;
+  expiresAt: string;
+}
+
 export const loginSchema = z.object({
   phone: phoneSchema,
   // No minimum here: a short password is simply wrong, not a hint about the rules.
