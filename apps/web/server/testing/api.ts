@@ -132,6 +132,7 @@ export class TestWorld {
       prisma.invite.deleteMany({ where: { createdById: users } }),
       prisma.offer.deleteMany({ where: { brandId } }),
       prisma.optionGroup.deleteMany({ where: { brandId } }),
+      prisma.loyaltyProgram.deleteMany({ where: { brandId } }),
       prisma.branch.deleteMany({ where: { brandId } }),
       prisma.storeMember.deleteMany({ where: { brandId } }),
       prisma.brand.deleteMany({ where: { id: brandId } }),

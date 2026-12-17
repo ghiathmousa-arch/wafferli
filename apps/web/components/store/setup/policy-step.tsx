@@ -1,19 +1,27 @@
 "use client";
 
-import { updateStoreSchema, type UpdateStoreInput } from "@wafferli/shared";
+import {
+  loyaltySchema,
+  PAYMENT_METHODS,
+  updateStoreSchema,
+  type LoyaltyInput,
+  type LoyaltySettings,
+  type PaymentMethod,
+  type UpdateStoreInput,
+} from "@wafferli/shared";
 import { cn } from "cn";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FieldError } from "@/components/panel/field";
 import { Icon } from "@/components/panel/icon";
-import { Note } from "@/components/panel/states";
 import { useToast } from "@/components/panel/toast";
+import { api } from "@/lib/api/client";
 import { ApiRequestError, errorMessage, isCode } from "@/lib/api/errors";
 import { useSaveStore, useStoreSettings, type StoreSettings } from "@/lib/store/queries";
 import { firstErrors, focusFirstError } from "../form-errors";
-import { useSetupDraft, type Payment } from "./draft";
 import { SetupCard, SetupFrame, setupStep } from "./frame";
-import { LoyaltyCard } from "./loyalty-card";
+import { LoyaltyCard, NEW_LOYALTY } from "./loyalty-card";
 
 const SUGGESTIONS = [
   "لا إرجاع للأكل",
@@ -22,23 +30,46 @@ const SUGGESTIONS = [
   "ما في إرجاع بعد الاستعمال",
 ];
 
-const PAYMENT_ROWS: { value: Payment; label: string; text?: string }[] = [
+const PAYMENT_ROWS: { value: PaymentMethod; label: string; text?: string }[] = [
   { value: "CASH", label: "كاش عند الاستلام", text: "الطريقة الأساسية بوفرلي" },
   { value: "SYRIATEL_CASH", label: "سيريتل كاش" },
   { value: "MTN_CASH", label: "إم تي إن كاش" },
   { value: "SHAM_CASH", label: "شام كاش" },
 ];
 
-/** Until the API can store them; see docs/REQUESTS.md. */
-const LocalOnly = () => (
-  <Note tone="tint">اختيارك محفوظ على هالجهاز بس. الزباين ما رح يشوفوه لحد ما نفعّل هالميزة.</Note>
-);
+const isPaymentMethod = (value: string): value is PaymentMethod =>
+  (PAYMENT_METHODS as readonly string[]).includes(value);
 
-export function PolicyStep({ initialStore }: { initialStore: StoreSettings }) {
+/**
+ * A switched-off program keeps its numbers, but a half-typed one is not worth
+ * an error on fields the owner cannot see.
+ */
+function loyaltyToSave(loyalty: LoyaltySettings): LoyaltyInput {
+  if (loyalty.active) return loyalty;
+  const { percent, maxDiscount } = loyalty;
+  return {
+    ...loyalty,
+    percent: percent !== null && percent >= 1 && percent <= 99 ? percent : null,
+    maxDiscount: maxDiscount !== null && maxDiscount >= 1 ? maxDiscount : null,
+  };
+}
+
+export function PolicyStep({
+  initialStore,
+  initialLoyalty,
+}: {
+  initialStore: StoreSettings;
+  /** null when the store never saved a program. */
+  initialLoyalty: LoyaltySettings | null;
+}) {
   const store = useStoreSettings(initialStore);
-  const { draft, update } = useSetupDraft(store.id);
   const [policy, setPolicy] = useState(store.policyText ?? "");
+  const [payments, setPayments] = useState<PaymentMethod[]>(() =>
+    store.acceptedPayments.filter(isPaymentMethod),
+  );
+  const [loyalty, setLoyalty] = useState<LoyaltySettings>(initialLoyalty ?? NEW_LOYALTY);
   const [error, setError] = useState<string | undefined>();
+  const [loyaltyErrors, setLoyaltyErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -46,28 +77,42 @@ export function PolicyStep({ initialStore }: { initialStore: StoreSettings }) {
   const toast = useToast();
   const savePolicy = useSaveStore<UpdateStoreInput>("/store/settings", "PATCH");
   const send = useSaveStore<undefined>("/store/submit", "POST");
+  const saveLoyalty = useMutation({
+    mutationFn: (body: LoyaltyInput) =>
+      api<LoyaltySettings>("/store/loyalty", { method: "PUT", body }),
+  });
 
   const write = (text: string) => {
     setPolicy(text);
     setError(undefined);
   };
-  const toggle = (value: Payment) =>
-    update({
-      payments: draft.payments.includes(value)
-        ? draft.payments.filter((other) => other !== value)
-        : [...draft.payments, value],
-    });
+  const toggle = (value: PaymentMethod) =>
+    setPayments((current) =>
+      current.includes(value) ? current.filter((other) => other !== value) : [...current, value],
+    );
+  const changeLoyalty = (next: LoyaltySettings) => {
+    setLoyalty(next);
+    setLoyaltyErrors({});
+  };
 
   async function submit() {
-    const input = updateStoreSchema.safeParse({ policyText: policy });
-    if (!input.success) {
-      setError(firstErrors(input.error).policyText);
-      return focusFirstError(form.current);
-    }
+    const input = updateStoreSchema.safeParse({
+      policyText: policy,
+      acceptedPayments: ["CASH", ...payments],
+    });
+    // Nothing to save for a program that was never switched on.
+    const program =
+      loyalty.active || initialLoyalty ? loyaltySchema.safeParse(loyaltyToSave(loyalty)) : null;
+    setError(input.success ? undefined : firstErrors(input.error).policyText);
+    setLoyaltyErrors(program && !program.success ? firstErrors(program.error) : {});
+    if (!input.success || (program && !program.success)) return focusFirstError(form.current);
+
     setBusy(true);
     setProblem(null);
     try {
-      await savePolicy.mutateAsync({ policyText: input.data.policyText });
+      const { policyText, acceptedPayments } = input.data;
+      await savePolicy.mutateAsync({ policyText, acceptedPayments });
+      if (program) await saveLoyalty.mutateAsync(program.data);
       await send.mutateAsync(undefined);
       window.location.replace("/store/setup/sent");
     } catch (reason) {
@@ -135,7 +180,7 @@ export function PolicyStep({ initialStore }: { initialStore: StoreSettings }) {
         <ul className="mt-1">
           {PAYMENT_ROWS.map(({ value, label, text }) => {
             const always = value === "CASH";
-            const on = always || draft.payments.includes(value);
+            const on = always || payments.includes(value);
             return (
               <li key={value} className="border-t border-line">
                 <label className="focus-ring-within relative flex min-h-[52px] items-center gap-2.5 rounded-lg">
@@ -168,10 +213,8 @@ export function PolicyStep({ initialStore }: { initialStore: StoreSettings }) {
             );
           })}
         </ul>
-        {draft.payments.some((value) => value !== "CASH") ? <LocalOnly /> : null}
       </SetupCard>
-      <LoyaltyCard value={draft.loyalty} onChange={(loyalty) => update({ loyalty })} />
-      {draft.loyalty.active ? <LocalOnly /> : null}
+      <LoyaltyCard value={loyalty} onChange={changeLoyalty} errors={loyaltyErrors} />
     </SetupFrame>
   );
 }
