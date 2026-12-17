@@ -254,7 +254,7 @@ model Brand {
   logoUrl          String?
   categoryId       String
   status           BrandStatus @default(PENDING)
-  trusted          Boolean     @default(false)
+  trusted          Boolean     @default(false) // its offers are published without review
   policyText       String?
   submittedAt      DateTime? // waiting for an admin since then; only used while PENDING
   reviewNote       String? // what the admin asked to change, or why the store was refused
@@ -428,6 +428,10 @@ model Offer {
   reviewStatus    ReviewStatus @default(PENDING)
   reviewReason    String? // a code of OFFER_REJECT_REASONS in packages/shared
   reviewNote      String?
+  /// Edit of a published offer, waiting for an admin: only the fields that change.
+  /// The columns above stay live until it is approved. See offerChanges in core.
+  pendingChanges  Json?
+  pendingAt       DateTime? // when that edit was sent; null = no edit waits
   hidden          Boolean      @default(false)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -731,7 +735,7 @@ model Setting {
 
 model AdminAuditLog {
   id         String   @id @default(cuid())
-  adminId    String
+  adminId    String // who did it; a store owner for changes that skip the review
   action     String
   targetType String
   targetId   String?

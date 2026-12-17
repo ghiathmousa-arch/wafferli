@@ -8,12 +8,22 @@ export type AuditAction =
   | "store.request_changes"
   | "store.reject"
   | "offer.approve"
-  | "offer.reject";
+  | "offer.reject"
+  | "offer.approve_edit"
+  | "offer.reject_edit"
+  | "store.trust"
+  | "store.untrust"
+  // By the store itself: changes that customers see without a review.
+  | "offer.bulk_price"
+  | "offer.publish_trusted"
+  | "offer.edit_trusted"
+  | "option_group.edit_trusted";
 
 interface AuditEntry {
+  /** Who did it: an admin, or a store owner for the last group above. */
   adminId: string;
   action: AuditAction;
-  targetType: "Category" | "Area" | "Invite" | "Brand" | "Offer";
+  targetType: "Category" | "Area" | "Invite" | "Brand" | "Offer" | "OptionGroup";
   targetId: string;
   meta?: Prisma.InputJsonObject;
 }

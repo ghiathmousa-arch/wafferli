@@ -78,9 +78,17 @@ export const reviewStoreSchema = z.discriminatedUnion("decision", [
     note: noteSchema.min(1, "اكتب للمحل شو المطلوب"),
   }),
 ]);
+/** Offers of a trusted store are published without review. */
+export const updateAdminStoreSchema = z.object({ trusted: z.boolean() });
+
 export type ReviewStoreInput = z.input<typeof reviewStoreSchema>;
 
 // ── Offer review ──
+
+/** "new": never published. "edit": a change to an offer that is live now. */
+export const offerReviewQuerySchema = pageSchema.extend({
+  type: z.enum(["new", "edit"]).optional(),
+});
 
 /**
  * `updatedAt` is the version the admin looked at. If the store changed the offer

@@ -1,6 +1,8 @@
 import { getPrisma } from "@wafferli/db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as reviewOffer } from "@/app/api/v1/admin/offers/[id]/review/route";
+import { GET as reviewQueue } from "@/app/api/v1/admin/offers/review/route";
+import { PATCH as patchStore } from "@/app/api/v1/admin/stores/[id]/route";
 import * as offer from "@/app/api/v1/store/offers/[id]/route";
 import { POST as createOffer } from "@/app/api/v1/store/offers/route";
 import * as group from "@/app/api/v1/store/option-groups/[id]/route";
@@ -96,20 +98,122 @@ describe.skipIf(!databaseUrl)("store offers", () => {
     expect(Object.keys(details.fields)).toEqual([field]);
   });
 
-  it("sends a published offer back to review when its content changes, and only then", async () => {
-    const id = await published();
-    for (const body of [{ hidden: true }, { hidden: false }, { title: PIZZA.title }, PIZZA]) {
-      expect((await patch(id, body)).data.reviewStatus).toBe("APPROVED");
-    }
-    expect((await patch(id, { priceAfter: 350 })).data).toMatchObject({
-      reviewStatus: "PENDING",
-      priceAfter: 350,
-      priceBefore: 500,
+  const queued = async (id: string, type: "new" | "edit") =>
+    (await call(reviewQueue, { as: admin, query: { type, limit: "50" } })).data.find(
+      (row: { id: string }) => row.id === id,
+    );
+  const reject = async (id: string) => {
+    const { updatedAt } = (await read(id)).data;
+    const body = { decision: "REJECT", reason: "MISLEADING_PRICE", note: "غالي", updatedAt };
+    expect((await call(reviewOffer, { as: admin, body, params: { id } })).status).toBe(200);
+  };
+
+  describe("editing a published offer", () => {
+    it("keeps the old version live until an admin approves the new one", async () => {
+      const id = await published();
+      for (const body of [{ hidden: true }, { hidden: false }, { title: PIZZA.title }, PIZZA]) {
+        expect((await patch(id, body)).data).toMatchObject({
+          state: expect.any(String),
+          pending: null,
+        });
+      }
+      const edited = (await patch(id, { priceAfter: 350 })).data;
+      expect(edited).toMatchObject({
+        state: "LIVE",
+        priceAfter: 400,
+        pending: { title: PIZZA.title, priceBefore: 500, priceAfter: 350 },
+      });
+      // A second edit adds to the first, and is checked together with it.
+      expect((await patch(id, { priceAfter: 600 })).details.fields).toHaveProperty("priceBefore");
+      const endsAt = "2090-01-01T00:00:00.000Z";
+      expect((await patch(id, { title: "بيتزا جديدة", endsAt })).data.pending).toMatchObject({
+        title: "بيتزا جديدة",
+        priceAfter: 350,
+        endsAt,
+      });
+
+      expect(await queued(id, "new")).toBeUndefined();
+      expect(await queued(id, "edit")).toMatchObject({
+        title: "بيتزا جديدة",
+        priceAfter: 350,
+        current: { title: PIZZA.title, priceAfter: 400, endsAt: null },
+      });
+
+      await approve(id);
+      expect((await read(id)).data).toMatchObject({
+        state: "LIVE",
+        title: "بيتزا جديدة",
+        priceAfter: 350,
+        endsAt,
+        pending: null,
+      });
+      const row = await getPrisma().offer.findUniqueOrThrow({ where: { id } });
+      expect(row.titleNormalized).toBe("بيتزا جديده");
+      expect(await queued(id, "edit")).toBeUndefined();
     });
-    // Checked together with the fields that were not sent.
-    expect((await patch(id, { priceAfter: 600 })).details.fields).toHaveProperty("priceBefore");
-    const fixed = await patch(id, { kind: "FIXED", priceBefore: null });
-    expect(fixed.data).toMatchObject({ kind: "FIXED", priceBefore: null });
+
+    it("drops a refused edit with the reason, and the next edit clears it", async () => {
+      const id = await published();
+      await patch(id, { priceAfter: 450 });
+      await reject(id);
+      expect((await read(id)).data).toMatchObject({
+        state: "LIVE",
+        priceAfter: 400,
+        pending: null,
+        reviewReason: "MISLEADING_PRICE",
+        reviewNote: "غالي",
+      });
+      expect((await patch(id, { priceAfter: 380 })).data).toMatchObject({ reviewReason: null });
+    });
+
+    it("stops waiting when the store takes the edit back", async () => {
+      const id = await published();
+      await patch(id, { priceAfter: 450 });
+      expect((await patch(id, { priceAfter: 400 })).data.pending).toBeNull();
+      expect(await queued(id, "edit")).toBeUndefined();
+    });
+
+    it("refuses an approval of a version that changed meanwhile", async () => {
+      const id = await published();
+      const { updatedAt } = (await patch(id, { priceAfter: 450 })).data;
+      await patch(id, { priceAfter: 460 });
+      const body = { decision: "APPROVE", updatedAt };
+      expect((await call(reviewOffer, { as: admin, body, params: { id } })).code).toBe("CONFLICT");
+      expect((await read(id)).data.priceAfter).toBe(400);
+    });
+  });
+
+  it("publishes offers of a trusted store without a review, and records it", async () => {
+    const { owner: trusted, brandId: id } = await world.store();
+    const trust = (value: boolean, as = admin) =>
+      call(patchStore, { as, method: "PATCH", body: { trusted: value }, params: { id } });
+    expect((await trust(true, trusted)).code).toBe("FORBIDDEN");
+    const waiting = (await create(PIZZA, trusted)).data.id;
+    expect((await trust(true)).data.trusted).toBe(true);
+    await trust(true); // no second entry in the log
+
+    const { data } = await create(PIZZA, trusted);
+    expect(data.state).toBe("LIVE");
+    expect((await patch(data.id, { priceAfter: 300 }, trusted)).data).toMatchObject({
+      state: "LIVE",
+      priceAfter: 300,
+      pending: null,
+    });
+    expect((await read(waiting, trusted)).data.state).toBe("PENDING"); // sent before the trust
+
+    expect((await trust(false)).data.trusted).toBe(false);
+    expect((await patch(data.id, { priceAfter: 310 }, trusted)).data.priceAfter).toBe(300);
+
+    const log = await getPrisma().adminAuditLog.findMany({
+      where: { targetId: { in: [id, data.id] } },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(log.map(({ action, adminId }) => [action, adminId])).toEqual([
+      ["store.trust", admin.id],
+      ["offer.publish_trusted", trusted.id],
+      ["offer.edit_trusted", trusted.id],
+      ["store.untrust", admin.id],
+    ]);
   });
 
   it("clears the refusal when a rejected offer is corrected", async () => {
@@ -151,25 +255,57 @@ describe.skipIf(!databaseUrl)("store offers", () => {
   });
 
   describe("option groups", () => {
-    it("edits values in place and has the offers reviewed again", async () => {
+    it("edits a group in place as long as nothing published shows it", async () => {
       const { data } = await makeGroup();
-      const id = await published({ ...PIZZA, optionGroupIds: [data.id] });
-      const untouched = await published();
-
+      const { id } = (await create({ ...PIZZA, optionGroupIds: [data.id] })).data;
       const [medium, large] = data.values;
       expect((await putGroup(data.id, { ...SIZE, values: [medium, large] })).data).toEqual(data);
-      expect((await read(id)).data.reviewStatus).toBe("APPROVED");
-
       const changed = await putGroup(data.id, {
         ...SIZE,
         values: [{ name: "صغير" }, { ...large, extraPrice: 200 }],
       });
-      expect(changed.data.values).toEqual([
-        { id: expect.any(String), name: "صغير", extraPrice: 0 },
-        { ...large, extraPrice: 200 },
-      ]);
-      expect((await read(id)).data.reviewStatus).toBe("PENDING");
-      expect((await read(untouched)).data.reviewStatus).toBe("APPROVED");
+      expect(changed.data).toMatchObject({
+        id: data.id,
+        values: [
+          { id: expect.any(String), name: "صغير", extraPrice: 0 },
+          { ...large, extraPrice: 200 },
+        ],
+      });
+      expect((await read(id)).data.optionGroups).toEqual([changed.data]);
+    });
+
+    it("keeps the old options live on published offers until the new ones are approved", async () => {
+      const { data } = await makeGroup();
+      const id = await published({ ...PIZZA, optionGroupIds: [data.id] });
+      const draft = (await create({ ...PIZZA, optionGroupIds: [data.id] })).data.id;
+      const untouched = await published();
+
+      const [medium, large] = data.values;
+      expect((await putGroup(data.id, { ...SIZE, values: [medium, large] })).data).toEqual(data);
+      expect((await read(id)).data.pending).toBeNull();
+
+      const copy = (await putGroup(data.id, { ...SIZE, values: [{ ...large, extraPrice: 200 }] }))
+        .data;
+      expect(copy.id).not.toBe(data.id);
+      expect((await read(id)).data).toMatchObject({
+        state: "LIVE",
+        optionGroups: [data],
+        pending: { optionGroups: [copy] },
+      });
+      expect((await read(draft)).data.optionGroups).toEqual([copy]);
+      expect((await read(untouched)).data.pending).toBeNull();
+      expect(await queued(id, "edit")).toMatchObject({
+        optionGroups: [copy],
+        current: { optionGroups: [data] },
+      });
+
+      // The new group is in use, although no live offer shows it yet.
+      await patch(draft, { optionGroupIds: [] });
+      const remove = { as: owner, method: "DELETE", params: { id: copy.id } };
+      expect((await call(group.DELETE, remove)).code).toBe("IN_USE");
+
+      await approve(id);
+      expect((await read(id)).data).toMatchObject({ optionGroups: [copy], pending: null });
     });
 
     it("refuses groups that cannot work, and values of other groups", async () => {

@@ -11,6 +11,7 @@ const summary = {
   name: true,
   logoUrl: true,
   status: true,
+  trusted: true,
   submittedAt: true,
   createdAt: true,
   category: { select: { id: true, name: true } },
@@ -63,6 +64,26 @@ export async function getStore(id: string) {
     },
   });
   return foundOrThrow(store);
+}
+
+/** Affects what the store sends from now on; offers already waiting stay in the queue. */
+export async function setTrusted(adminId: string, id: string, trusted: boolean): Promise<void> {
+  await getPrisma().$transaction(async (tx) => {
+    const { count } = await tx.brand.updateMany({
+      where: { id, deletedAt: null, trusted: !trusted },
+      data: { trusted },
+    });
+    if (count === 0) {
+      foundOrThrow(await tx.brand.findFirst({ where: { id, deletedAt: null } }));
+      return; // it already was
+    }
+    await writeAudit(tx, {
+      adminId,
+      action: trusted ? "store.trust" : "store.untrust",
+      targetType: "Brand",
+      targetId: id,
+    });
+  });
 }
 
 const OUTCOME = {

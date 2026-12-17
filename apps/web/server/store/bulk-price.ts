@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto";
 import { changePrices, type OfferPrices } from "@wafferli/core";
-import { getPrisma } from "@wafferli/db";
+import { getPrisma, type Prisma } from "@wafferli/db";
 import { moneySchema, type bulkPriceSchema } from "@wafferli/shared";
 import type { z } from "zod";
+import { writeAudit } from "@/server/admin/audit";
 import { ApiError, invalidField } from "@/server/http/api-error";
+import type { CurrentStore } from "./current-store";
+import { readPending } from "./pending-edit";
 
 /** null: too small or too large a price for this change, so the offer is left alone. */
 function nextPrices(prices: OfferPrices, percent: number): OfferPrices | null {
@@ -12,9 +15,14 @@ function nextPrices(prices: OfferPrices, percent: number): OfferPrices | null {
   return moneySchema.safeParse(highest).success ? next : null;
 }
 
-/** Extra prices of options stay as they are. */
+/**
+ * Applies at once, without a review: both prices move by the same percentage, so
+ * the discount stays what the admin approved. An edit that waits for review
+ * moves along, or approving it would bring the old price back. Extra prices of
+ * options stay as they are.
+ */
 export function changePricesInBulk(
-  brandId: string,
+  { auth, brand: { id: brandId } }: Pick<CurrentStore, "auth" | "brand">,
   { percent, offerIds, version }: z.output<typeof bulkPriceSchema>,
 ) {
   return getPrisma().$transaction(async (tx) => {
@@ -23,29 +31,58 @@ export function changePricesInBulk(
     const rows = await tx.offer.findMany({
       where: { brandId, deletedAt: null, ...(offerIds ? { id: { in: offerIds } } : {}) },
       orderBy: { id: "asc" },
-      select: { id: true, title: true, priceBefore: true, priceAfter: true },
+      select: { id: true, title: true, priceBefore: true, priceAfter: true, pendingChanges: true },
     });
     if (offerIds && rows.length !== new Set(offerIds).size) {
       throw invalidField("offerIds", "في عرض مو من محلك");
     }
 
-    const offers = rows.map((row) => ({ ...row, next: nextPrices(row, percent) }));
+    const offers = rows.map(({ id, title, priceBefore, priceAfter }) => ({
+      id,
+      title,
+      priceBefore,
+      priceAfter,
+      next: nextPrices({ priceBefore, priceAfter }, percent),
+    }));
     const current = createHash("sha256")
       .update(JSON.stringify([percent, offers]))
       .digest("base64url");
-    const changes = offers.flatMap(({ id, next }) => (next ? [{ id, ...next }] : []));
+    const changes = rows.flatMap((row, index) => {
+      const next = offers[index]?.next;
+      if (!next) return [];
+      const { priceAfter, priceBefore = null } = readPending(row.pendingChanges) ?? {};
+      const pending =
+        priceAfter === undefined ? null : nextPrices({ priceBefore, priceAfter }, percent);
+      return [{ id: row.id, ...next, pending }];
+    });
     if (version === undefined) return { applied: false, version: current, offers };
     if (version !== current) throw new ApiError("CONFLICT");
 
-    // One statement for all rows. A price change is an edit, so it needs a review too.
+    // One statement for all rows.
     await tx.$executeRaw`
       UPDATE "Offer" AS o
       SET "priceBefore" = n."priceBefore", "priceAfter" = n."priceAfter",
-          "reviewStatus" = 'PENDING', "reviewReason" = NULL, "reviewNote" = NULL,
+          "pendingChanges" = CASE
+            WHEN jsonb_typeof(n."pending") = 'object' THEN o."pendingChanges" || n."pending"
+            ELSE o."pendingChanges" END,
           "updatedAt" = ${new Date()}
       FROM jsonb_to_recordset(${JSON.stringify(changes)}::jsonb)
-        AS n("id" text, "priceBefore" int, "priceAfter" int)
+        AS n("id" text, "priceBefore" int, "priceAfter" int, "pending" jsonb)
       WHERE o."id" = n."id" AND o."brandId" = ${brandId}`;
+    await writeAudit(tx, {
+      adminId: auth.userId,
+      action: "offer.bulk_price",
+      targetType: "Brand",
+      targetId: brandId,
+      meta: {
+        percent,
+        offers: offers.flatMap(({ id, priceBefore, priceAfter, next }): Prisma.InputJsonObject[] =>
+          next
+            ? [{ id, from: [priceBefore, priceAfter], to: [next.priceBefore, next.priceAfter] }]
+            : [],
+        ),
+      },
+    });
     return { applied: true, version: current, offers };
   });
 }

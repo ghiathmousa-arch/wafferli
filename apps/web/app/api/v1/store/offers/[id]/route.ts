@@ -12,9 +12,9 @@ export const GET = route(async (request, context: Context) => {
 });
 
 export const PATCH = route(async (request, context: Context) => {
-  const { brand } = await requireStore(request);
+  const store = await requireStore(request);
   const input = await parseBody(request, updateOfferSchema);
-  return ok(await updateOffer(brand.id, (await context.params).id, input));
+  return ok(await updateOffer(store, (await context.params).id, input));
 });
 
 export const DELETE = route(async (request, context: Context) => {

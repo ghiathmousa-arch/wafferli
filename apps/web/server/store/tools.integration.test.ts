@@ -126,7 +126,7 @@ describe.skipIf(!databaseUrl)("store tools", () => {
       );
       expect(next).toEqual(
         new Map<string, unknown>([
-          [discount.id, { priceBefore: 499, priceAfter: 359 }],
+          [discount.id, { priceBefore: 500, priceAfter: 360 }],
           [fixed.id, { priceBefore: null, priceAfter: 315 }],
           [tiny.id, null],
         ]),
@@ -139,14 +139,52 @@ describe.skipIf(!databaseUrl)("store tools", () => {
         change(store, { percent: -10, version }),
       ]);
       expect(clicks.map(({ code }) => code).sort()).toEqual(["CONFLICT", undefined]);
-      expect(await prices(discount.id)).toEqual([499, 359, "PENDING"]);
-      expect(await prices(fixed.id)).toEqual([null, 315, "PENDING"]);
+      // Live at once: no review.
+      expect(await prices(discount.id)).toEqual([500, 360, "APPROVED"]);
+      expect(await prices(fixed.id)).toEqual([null, 315, "APPROVED"]);
       expect(await prices(tiny.id)).toEqual([2, 1, "APPROVED"]);
       expect(await prices(other.id)).toEqual([500, 400, "APPROVED"]);
 
       // Written by a raw query, so check that the time zone came out right.
       const { updatedAt } = await getPrisma().offer.findUniqueOrThrow({ where: { id: fixed.id } });
       expect(Math.abs(Date.now() - updatedAt.getTime())).toBeLessThan(60_000);
+
+      const log = await getPrisma().adminAuditLog.findMany({ where: { targetId: store.brandId } });
+      expect(log).toHaveLength(1);
+      expect(log[0]).toMatchObject({
+        adminId: store.owner.id,
+        action: "offer.bulk_price",
+        meta: { percent: -10 },
+      });
+      expect((log[0]?.meta as { offers: unknown[] }).offers).toContainEqual({
+        id: fixed.id,
+        from: [null, 350],
+        to: [null, 315],
+      });
+    });
+
+    it("moves the price of an edit that waits, and leaves its other changes", async () => {
+      const store = await world.store();
+      const edited = await addOffer(store, {
+        pendingChanges: { title: "جديد", kind: "DISCOUNT", priceBefore: 500, priceAfter: 300 },
+        pendingAt: new Date(),
+      });
+      const renamed = await addOffer(store, {
+        pendingChanges: { title: "جديد" },
+        pendingAt: new Date(),
+      });
+      const { version } = (await change(store, { percent: 10 })).data;
+      await change(store, { percent: 10, version });
+      const pendingOf = async (id: string) =>
+        (await getPrisma().offer.findUniqueOrThrow({ where: { id } })).pendingChanges;
+      expect(await prices(edited.id)).toEqual([550, 440, "APPROVED"]);
+      expect(await pendingOf(edited.id)).toEqual({
+        title: "جديد",
+        kind: "DISCOUNT",
+        priceBefore: 550,
+        priceAfter: 330,
+      });
+      expect(await pendingOf(renamed.id)).toEqual({ title: "جديد" });
     });
 
     it("touches only the chosen offers, and only this store's", async () => {
@@ -157,7 +195,7 @@ describe.skipIf(!databaseUrl)("store tools", () => {
       const { version } = (await change(store, body)).data;
       expect((await change(store, { ...body, percent: 60, version })).code).toBe("CONFLICT");
       expect((await change(store, { ...body, version })).data.applied).toBe(true);
-      expect(await prices(chosen.id)).toEqual([750, 600, "PENDING"]);
+      expect(await prices(chosen.id)).toEqual([750, 600, "APPROVED"]);
       expect(await prices(left.id)).toEqual([500, 400, "APPROVED"]);
 
       const stolen = await change(store, { percent: 50, offerIds: [chosen.id, theirs.id] });

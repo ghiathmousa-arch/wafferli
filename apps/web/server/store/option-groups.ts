@@ -3,7 +3,16 @@ import { getPrisma, type Prisma } from "@wafferli/db";
 import type { optionGroupSchema } from "@wafferli/shared";
 import type { z } from "zod";
 import { foundOrThrow } from "@/server/auth/ownership";
+import { writeAudit } from "@/server/admin/audit";
 import { ApiError, invalidField } from "@/server/http/api-error";
+import type { CurrentStore } from "./current-store";
+import {
+  contentOf,
+  contentSelect,
+  pendingData,
+  proposedContent,
+  whereUsesGroup,
+} from "./pending-edit";
 
 type GroupInput = z.output<typeof optionGroupSchema>;
 
@@ -44,8 +53,15 @@ export function listOptionGroups(brandId: string) {
 
 export function createOptionGroup(brandId: string, input: GroupInput) {
   assertRules(input);
-  const { values, ...group } = input;
-  return getPrisma().optionGroup.create({
+  return insertGroup(getPrisma(), brandId, input);
+}
+
+const insertGroup = (
+  db: Prisma.TransactionClient,
+  brandId: string,
+  { values, ...group }: GroupInput,
+) =>
+  db.optionGroup.create({
     data: {
       brandId,
       ...group,
@@ -55,10 +71,19 @@ export function createOptionGroup(brandId: string, input: GroupInput) {
     },
     select: groupSelect,
   });
-}
 
-/** Every offer that shows this group changes with it, so all of them are reviewed again. */
-export function updateOptionGroup(brandId: string, id: string, input: GroupInput) {
+/**
+ * Every offer that shows this group changes with it. Offers that are not
+ * published change at once and wait for a review. For published ones the old
+ * group has to stay live, so the edit becomes a new group (with a new id) and
+ * each of those offers gets a pending edit that swaps the two.
+ */
+export function updateOptionGroup(
+  { auth, brand }: Pick<CurrentStore, "auth" | "brand">,
+  id: string,
+  input: GroupInput,
+) {
+  const brandId = brand.id;
   assertRules(input);
   const { values, ...group } = input;
   return getPrisma().$transaction(async (tx) => {
@@ -74,18 +99,73 @@ export function updateOptionGroup(brandId: string, id: string, input: GroupInput
     const after = { id, ...group, values };
     if (sameGroup(before, after)) return before;
 
+    const using = { deletedAt: null, optionGroups: { some: { groupId: id } } };
+    const published = { ...using, reviewStatus: "APPROVED" } as const;
+    const isLive = (await tx.offer.count({ where: published })) > 0;
+    if (isLive && !brand.trusted) {
+      const copy = await insertGroup(tx, brandId, input);
+      await swapGroup(tx, brandId, id, copy.id);
+      return copy;
+    }
+
     await tx.optionValue.deleteMany({ where: { groupId: id, id: { notIn: keptIds } } });
     for (const [sortOrder, { id: valueId, name, extraPrice }] of values.entries()) {
       const data = { name, extraPrice, sortOrder };
       if (valueId) await tx.optionValue.update({ where: { id: valueId }, data });
       else await tx.optionValue.create({ data: { groupId: id, ...data } });
     }
+    if (isLive) {
+      await writeAudit(tx, {
+        adminId: auth.userId,
+        action: "option_group.edit_trusted",
+        targetType: "OptionGroup",
+        targetId: id,
+        meta: { name: group.name },
+      });
+    }
     await tx.offer.updateMany({
-      where: { deletedAt: null, optionGroups: { some: { groupId: id } } },
+      where: { ...using, reviewStatus: { not: "APPROVED" } },
       data: { reviewStatus: "PENDING", reviewReason: null, reviewNote: null },
+    });
+    // Pending edits that show this group: an admin must not approve an older version of it.
+    await tx.offer.updateMany({
+      where: whereUsesGroup(brandId, id),
+      data: { updatedAt: new Date() },
     });
     return tx.optionGroup.update({ where: { id }, data: group, select: groupSelect });
   });
+}
+
+/** Replaces one group by another wherever it is used: at once, or as a pending edit. */
+async function swapGroup(
+  tx: Prisma.TransactionClient,
+  brandId: string,
+  oldId: string,
+  newId: string,
+): Promise<void> {
+  const usesOld = {
+    OR: [{ optionGroups: { some: { groupId: oldId } } }, whereUsesGroup(brandId, oldId)],
+  };
+  const offers = await tx.offer.findMany({
+    where: { brandId, deletedAt: null, ...usesOld },
+    select: contentSelect,
+  });
+  for (const row of offers) {
+    const where = { id: row.id };
+    if (row.reviewStatus === "APPROVED") {
+      const proposed = proposedContent(row);
+      const optionGroupIds = proposed.optionGroupIds.map((id) => (id === oldId ? newId : id));
+      const data = pendingData(contentOf(row), { ...proposed, optionGroupIds });
+      await tx.offer.update({ where, data });
+    } else {
+      await tx.offerOptionGroup.updateMany({
+        where: { offerId: row.id, groupId: oldId },
+        data: { groupId: newId },
+      });
+      const data = { reviewStatus: "PENDING", reviewReason: null, reviewNote: null } as const;
+      await tx.offer.update({ where, data });
+    }
+  }
 }
 
 type Comparable = Omit<GroupInput, "values"> & {
@@ -105,6 +185,7 @@ function sameGroup(a: Comparable, b: Comparable): boolean {
 
 export async function deleteOptionGroup(brandId: string, id: string): Promise<void> {
   await getPrisma().$transaction(async (tx) => {
+    if (await tx.offer.count({ where: whereUsesGroup(brandId, id) })) throw new ApiError("IN_USE");
     const { count } = await tx.optionGroup.deleteMany({
       where: { id, brandId, offers: { none: { offer: { deletedAt: null } } } },
     });

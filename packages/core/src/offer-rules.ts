@@ -45,19 +45,39 @@ export function checkOfferContent(
   return null;
 }
 
-/** True when an admin has to look at the offer again, whatever its status was. */
-export function offerNeedsReview(before: OfferContent, after: OfferContent): boolean {
-  return (
-    before.title !== after.title ||
-    before.description !== after.description ||
-    before.imageUrl !== after.imageUrl ||
+/**
+ * What an admin has to look at before `after` may replace `before`, or null when
+ * nothing changed. Fields that only make sense together travel together (the
+ * prices with the kind, the two dates), so the result still fits when another
+ * field of the live offer changed in the meantime.
+ */
+export function offerChanges(
+  before: OfferContent,
+  after: OfferContent,
+): Partial<OfferContent> | null {
+  const changes: Partial<OfferContent> = {};
+  if (before.title !== after.title) changes.title = after.title;
+  if (before.description !== after.description) changes.description = after.description;
+  if (before.imageUrl !== after.imageUrl) changes.imageUrl = after.imageUrl;
+  if (
     before.kind !== after.kind ||
     before.priceBefore !== after.priceBefore ||
-    before.priceAfter !== after.priceAfter ||
+    before.priceAfter !== after.priceAfter
+  ) {
+    const { kind, priceBefore, priceAfter } = after;
+    Object.assign(changes, { kind, priceBefore, priceAfter });
+  }
+  if (
     before.startsAt.getTime() !== after.startsAt.getTime() ||
-    before.endsAt?.getTime() !== after.endsAt?.getTime() ||
-    before.optionGroupIds.join() !== after.optionGroupIds.join()
-  );
+    before.endsAt?.getTime() !== after.endsAt?.getTime()
+  ) {
+    const { startsAt, endsAt } = after;
+    Object.assign(changes, { startsAt, endsAt });
+  }
+  if (before.optionGroupIds.join() !== after.optionGroupIds.join()) {
+    changes.optionGroupIds = after.optionGroupIds;
+  }
+  return Object.keys(changes).length > 0 ? changes : null;
 }
 
 export type OptionGroupRule = "REQUIRED_NEEDS_MIN" | "MIN_ABOVE_MAX" | "MAX_ABOVE_VALUES";
@@ -109,14 +129,18 @@ export interface OfferPrices {
   priceAfter: number;
 }
 
+/** Prices that come out of a percentage are rounded to this many liras. */
+const PRICE_STEP = 5;
+
 /**
- * Moves both prices by the same percentage, rounding down, so a discount stays
- * the discount it was. Returns null when the result would not be a valid offer,
+ * Moves both prices by the same percentage, rounded to the nearest 5 liras, so a
+ * discount stays the discount it was. Returns null when the result would not be a valid offer,
  * which happens only to very small prices.
  */
 export function changePrices(prices: OfferPrices, percent: number): OfferPrices | null {
   assertInteger(percent, "percent", -99);
-  const change = (price: number) => Math.floor((price * (100 + percent)) / 100);
+  const change = (price: number) =>
+    Math.round((price * (100 + percent)) / 100 / PRICE_STEP) * PRICE_STEP;
   const priceBefore = prices.priceBefore === null ? null : change(prices.priceBefore);
   const priceAfter = change(prices.priceAfter);
   if (priceAfter < 1 || (priceBefore !== null && priceBefore <= priceAfter)) return null;
