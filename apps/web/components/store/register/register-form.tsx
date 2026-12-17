@@ -297,7 +297,7 @@ export function RegisterForm(props: Props) {
           </div>
         ) : (
           <Button type="submit" size="lg" block loading={busy} className="mt-1">
-            {store ? "حفظ التغييرات" : "إرسال الطلب"}
+            {store ? "حفظ التغييرات" : "التالي"}
           </Button>
         )}
         {account ? null : (
