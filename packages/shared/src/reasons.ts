@@ -27,13 +27,11 @@ export const STORE_CANCEL_REASONS = {
   OTHER: { label: "غير هيك", responsibility: "NONE", noteRequired: true },
 } as const satisfies Record<string, OrderReason>;
 
-/** An admin refuses an offer. PROVISIONAL, like the lists above. */
+/** An admin refuses an offer. Wording from docs/design/screens/AdminReviewReject. */
 export const OFFER_REJECT_REASONS = {
-  BAD_IMAGE: "الصورة مو واضحة أو مو للعرض",
-  INCOMPLETE: "المعلومات ناقصة أو مو واضحة",
-  MISLEADING_PRICE: "السعر أو الخصم مو حقيقي",
-  NOT_ALLOWED: "العرض مو مسموح بوفرلي",
-  DUPLICATE: "العرض مكرر",
+  BAD_IMAGE: "صورة غير واضحة",
+  MISLEADING_PRICE: "السعر غير منطقي",
+  NOT_AN_OFFER: "مو عرض حقيقي",
   OTHER: "غير هيك",
 } as const;
 

@@ -4,7 +4,7 @@ import {
   changePrices,
   checkOfferContent,
   checkOptionGroup,
-  offerNeedsReview,
+  offerChanges,
   offerState,
   type OfferContent,
 } from "./offer-rules";
@@ -46,7 +46,7 @@ describe("checkOfferContent", () => {
   });
 });
 
-describe("offerNeedsReview", () => {
+describe("offerChanges", () => {
   it("ignores a save without changes", () => {
     const same = {
       ...offer,
@@ -54,7 +54,7 @@ describe("offerNeedsReview", () => {
       endsAt: new Date(offer.endsAt ?? 0),
       optionGroupIds: ["a", "b"],
     };
-    expect(offerNeedsReview(offer, same)).toBe(false);
+    expect(offerChanges(offer, same)).toBeNull();
   });
 
   it.each<Partial<OfferContent>>([
@@ -69,7 +69,20 @@ describe("offerNeedsReview", () => {
     { optionGroupIds: ["a"] },
     { optionGroupIds: ["b", "a"] },
   ])("notices %o", (change) => {
-    expect(offerNeedsReview(offer, { ...offer, ...change })).toBe(true);
+    expect(offerChanges(offer, { ...offer, ...change })).toMatchObject(change);
+  });
+
+  it("keeps fields together that only fit together", () => {
+    expect(offerChanges(offer, { ...offer, priceAfter: 350 })).toEqual({
+      kind: "DISCOUNT",
+      priceBefore: 500,
+      priceAfter: 350,
+    });
+    expect(offerChanges(offer, { ...offer, endsAt: null, title: "جديد" })).toEqual({
+      title: "جديد",
+      startsAt: offer.startsAt,
+      endsAt: null,
+    });
   });
 });
 
@@ -113,13 +126,13 @@ describe("offerState", () => {
 });
 
 describe("changePrices", () => {
-  it("moves both prices and rounds down", () => {
+  it("moves both prices and rounds to the nearest 5 liras", () => {
     const prices = { priceBefore: 555, priceAfter: 399 };
-    expect(changePrices(prices, 10)).toEqual({ priceBefore: 610, priceAfter: 438 });
-    expect(changePrices(prices, -10)).toEqual({ priceBefore: 499, priceAfter: 359 });
+    expect(changePrices(prices, 10)).toEqual({ priceBefore: 610, priceAfter: 440 });
+    expect(changePrices(prices, -10)).toEqual({ priceBefore: 500, priceAfter: 360 });
     expect(changePrices({ priceBefore: null, priceAfter: 350 }, 7)).toEqual({
       priceBefore: null,
-      priceAfter: 374,
+      priceAfter: 375,
     });
   });
 
@@ -129,7 +142,7 @@ describe("changePrices", () => {
   });
 
   it("refuses results that are free or no longer a discount", () => {
-    expect(changePrices({ priceBefore: null, priceAfter: 1 }, -50)).toBeNull();
+    expect(changePrices({ priceBefore: null, priceAfter: 2 }, -50)).toBeNull();
     expect(changePrices({ priceBefore: 3, priceAfter: 2 }, -50)).toBeNull();
     expect(() => changePrices({ priceBefore: null, priceAfter: 10 }, 2.5)).toThrow(RangeError);
     expect(() => changePrices({ priceBefore: null, priceAfter: 10 }, -100)).toThrow(RangeError);
