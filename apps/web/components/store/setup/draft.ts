@@ -3,22 +3,9 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { z } from "zod";
 
-export const PAYMENTS = ["CASH", "SYRIATEL_CASH", "MTN_CASH", "SHAM_CASH"] as const;
-export type Payment = (typeof PAYMENTS)[number];
-
 const draftSchema = z.object({
   /** "Pickup only" is also what a new store starts with, so the server cannot tell them apart. */
   deliveryChosen: z.boolean().catch(false),
-  payments: z.array(z.enum(PAYMENTS)).catch(["CASH"]),
-  loyalty: z
-    .object({
-      active: z.boolean(),
-      everyN: z.int().min(2).max(10),
-      reward: z.enum(["PERCENT", "FREE_DELIVERY"]),
-      percent: z.int().min(0).max(99).nullable(),
-      maxDiscount: z.int().min(0).nullable(),
-    })
-    .catch({ active: false, everyN: 3, reward: "PERCENT", percent: 20, maxDiscount: 150 }),
 });
 export type SetupDraft = z.output<typeof draftSchema>;
 
@@ -51,8 +38,8 @@ function parse(text: string | null): SetupDraft {
 }
 
 /**
- * What the API has no place for yet (docs/REQUESTS.md): payment methods and the
- * loyalty program. Kept on this device so that nothing the owner chose is lost.
+ * What the server cannot tell on its own: whether the owner already went
+ * through the delivery step. Kept on this device only.
  */
 export function useSetupDraft(storeId: string) {
   const key = `wf_setup_${storeId}`;

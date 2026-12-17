@@ -4,6 +4,7 @@ import {
   getNextOrderReward,
   type LoyaltyOrder,
   type LoyaltyProgram,
+  toLoyaltyProgram,
 } from "./loyalty";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, n));
@@ -90,5 +91,41 @@ describe("countLoyaltyOrders", () => {
     const history = [...orders(1, 2), order(3, { usedReward: true }), ...orders(4, 5)];
     expect(countLoyaltyOrders(history)).toBe(2);
     expect(countLoyaltyOrders([...history].reverse())).toBe(2);
+  });
+});
+
+describe("toLoyaltyProgram", () => {
+  const row = {
+    active: true,
+    everyN: 4,
+    rewardType: "PERCENT",
+    percent: 15,
+    maxDiscount: null,
+  } as const;
+
+  it("is null without a program", () => {
+    expect(toLoyaltyProgram(null)).toBeNull();
+  });
+
+  it("maps a percent program, keeping a missing cap as no cap", () => {
+    expect(toLoyaltyProgram(row)).toEqual({
+      active: true,
+      everyN: 4,
+      reward: { type: "PERCENT", percent: 15, maxDiscount: null },
+    });
+  });
+
+  it("maps a free delivery program", () => {
+    expect(toLoyaltyProgram({ ...row, rewardType: "FREE_DELIVERY", percent: null })).toEqual({
+      active: true,
+      everyN: 4,
+      reward: { type: "FREE_DELIVERY" },
+    });
+  });
+
+  it("gives no reward for a percent program without a percent", () => {
+    const program = toLoyaltyProgram({ ...row, percent: null });
+    expect(program?.active).toBe(false);
+    expect(getNextOrderReward(program, orders(1, 2, 3))).toBeNull();
   });
 });

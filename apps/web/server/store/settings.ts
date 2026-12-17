@@ -86,6 +86,7 @@ export async function getStoreSettings(store: Omit<CurrentStore, "auth">) {
     reviewNote: brand.reviewNote,
     canEditIdentity: canEditIdentity(brand),
     policyText: brand.policyText,
+    acceptedPayments: brand.acceptedPayments,
     address: branch.address,
     area,
     phone: branch.phone,
@@ -115,7 +116,7 @@ export async function updateStore(
   { brand, branch }: CurrentStore,
   input: z.output<typeof updateStoreSchema>,
 ): Promise<void> {
-  const { name, categoryId, policyText, logoUrl, ...branchInput } = input;
+  const { name, categoryId, policyText, logoUrl, acceptedPayments, ...branchInput } = input;
   if (logoUrl && logoUrl !== brand.logoUrl) assertOwnImage(logoUrl, brand.id);
   // The form may send every field back, so only real changes count.
   const identity = {
@@ -138,8 +139,11 @@ export async function updateStore(
       });
       if (count === 0) throw new ApiError("STORE_NOT_EDITABLE");
     }
-    if (policyText !== undefined || logoUrl !== undefined) {
-      await tx.brand.update({ where: { id: brand.id }, data: { policyText, logoUrl } });
+    if (policyText !== undefined || logoUrl !== undefined || acceptedPayments !== undefined) {
+      await tx.brand.update({
+        where: { id: brand.id },
+        data: { policyText, logoUrl, acceptedPayments },
+      });
     }
     await tx.branch.update({ where: { id: branch.id }, data: branchInput });
   });
