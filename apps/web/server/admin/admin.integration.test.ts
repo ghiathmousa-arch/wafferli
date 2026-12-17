@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as area from "@/app/api/v1/admin/areas/[id]/route";
 import * as areas from "@/app/api/v1/admin/areas/route";
 import * as category from "@/app/api/v1/admin/categories/[id]/route";
+import * as categoryOrder from "@/app/api/v1/admin/categories/order/route";
 import * as categories from "@/app/api/v1/admin/categories/route";
 import * as invite from "@/app/api/v1/admin/invites/[id]/route";
 import * as invites from "@/app/api/v1/admin/invites/route";
@@ -11,6 +12,8 @@ import * as offerQueue from "@/app/api/v1/admin/offers/review/route";
 import * as storeReview from "@/app/api/v1/admin/stores/[id]/review/route";
 import * as store from "@/app/api/v1/admin/stores/[id]/route";
 import * as stores from "@/app/api/v1/admin/stores/route";
+import * as summary from "@/app/api/v1/admin/summary/route";
+import { POST as readInvite } from "@/app/api/v1/auth/invite/route";
 import { POST as register } from "@/app/api/v1/auth/register/route";
 import { call, databaseUrl, TestWorld, type TestUser } from "@/server/testing/api";
 
@@ -58,6 +61,8 @@ describe.skipIf(!databaseUrl)("admin API", () => {
         call(invites.GET, { as }),
         call(invites.POST, { as, body: {} }),
         call(invite.DELETE, { as, method: "DELETE", params }),
+        call(summary.GET, { as }),
+        call(categoryOrder.PUT, { as, method: "PUT", body: { ids: ["x"] } }),
         call(stores.GET, { as }),
         call(store.GET, { as, params }),
         call(storeReview.POST, { as, body: { decision: "APPROVE" }, params }),
@@ -80,7 +85,7 @@ describe.skipIf(!databaseUrl)("admin API", () => {
     const { id } = created.data;
 
     const list = (await call(all.GET, { as: admin })).data;
-    expect(list.at(-1)).toEqual(created.data); // at the end by default
+    expect(list.at(-1)).toMatchObject({ ...created.data, stores: 0 }); // at the end by default
 
     expect((await call(all.POST, { as: admin, body: { name } })).code).toBe("NAME_TAKEN");
     const edited = await call(one.PATCH, {
@@ -109,8 +114,14 @@ describe.skipIf(!databaseUrl)("admin API", () => {
   });
 
   describe("invites", () => {
-    const create = async (note?: string) =>
-      (await call(invites.POST, { as: admin, body: { note } })).data as {
+    const phone = "0944300711";
+    const create = async (body: object = {}) =>
+      (
+        await call(invites.POST, {
+          as: admin,
+          body: { storeName: "مطعم أبو سمير", phone, ...body },
+        })
+      ).data as {
         id: string;
         token: string;
         expiresAt: string;
@@ -126,15 +137,19 @@ describe.skipIf(!databaseUrl)("admin API", () => {
         (row: { id: string }) => row.id === id,
       );
 
-    it("gives the token once, for 7 days, and shows who used it", async () => {
-      const { id, token, expiresAt } = await create("مطعم أبو سمير");
+    it("gives the token once, for the chosen time, and shows who used it", async () => {
+      const { id, token, expiresAt } = await create({ hours: 168 });
       expect((Date.parse(expiresAt) - Date.now()) / 86_400_000).toBeCloseTo(7, 2);
       const row = await find(id);
-      expect(row).toMatchObject({ status: "ACTIVE", note: "مطعم أبو سمير", usedBy: null });
+      expect(row).toMatchObject({ status: "ACTIVE", storeName: "مطعم أبو سمير", usedBy: null });
       expect(JSON.stringify(row)).not.toContain(token);
+
+      const read = () => call(readInvite, { body: { token } });
+      expect((await read()).data).toEqual({ storeName: "مطعم أبو سمير", phone, expiresAt });
 
       const { user } = (await join(token)).data;
       await world.adopt(user.id);
+      expect((await read()).code).toBe("INVITE_INVALID");
       expect(await find(id)).toMatchObject({ status: "USED", usedBy: { id: user.id } });
 
       const revoke = { as: admin, method: "DELETE", params: { id } };
@@ -152,6 +167,37 @@ describe.skipIf(!databaseUrl)("admin API", () => {
       const missing = { ...revoke, params: { id: "missing" } };
       expect((await call(invite.DELETE, missing)).code).toBe("NOT_FOUND");
     });
+  });
+
+  it("filters the invites by status, with the numbers for the tabs", async () => {
+    const before = (await call(summary.GET, { as: admin })).data.invites;
+    const body = { storeName: "تجربة", phone: "0944300711", hours: 24 };
+    const { id } = (await call(invites.POST, { as: admin, body })).data;
+    await call(invites.POST, { as: admin, body });
+    await call(invite.DELETE, { as: admin, method: "DELETE", params: { id } });
+    const after = (await call(summary.GET, { as: admin })).data.invites;
+    expect(after.ACTIVE - before.ACTIVE).toBe(1);
+    expect(after.REVOKED - before.REVOKED).toBe(1);
+    const revoked = await call(invites.GET, {
+      as: admin,
+      query: { status: "REVOKED", limit: "50" },
+    });
+    expect(revoked.data[0].id).toBe(id);
+    const wrong = { as: admin, body: { ...body, hours: 25 } };
+    expect((await call(invites.POST, wrong)).code).toBe("VALIDATION_ERROR");
+  });
+
+  it("puts the categories in a new order, but only the whole list", async () => {
+    const ids: string[] = (await call(categories.GET, { as: admin })).data.map(
+      (row: { id: string }) => row.id,
+    );
+    const order = (next: string[]) =>
+      call(categoryOrder.PUT, { as: admin, method: "PUT", body: { ids: next } });
+    expect((await order([...ids].reverse())).status).toBe(200);
+    const reversed = (await call(categories.GET, { as: admin })).data;
+    expect(reversed[0].id).toBe(ids.at(-1));
+    expect((await order(ids.slice(1))).code).toBe("CONFLICT");
+    expect((await order(ids)).status).toBe(200);
   });
 
   describe("store applications", () => {
@@ -180,6 +226,16 @@ describe.skipIf(!databaseUrl)("admin API", () => {
         query: { status: "PENDING", limit: "50" },
       });
       expect(everything.data.map((row: { id: string }) => row.id)).toContain(draft.id);
+      const search = async (q: string) =>
+        (await call(stores.GET, { as: admin, query: { q, limit: "50" } })).data.map(
+          (row: { id: string }) => row.id,
+        );
+      expect(await search("محل تجربه")).toContain(draft.id); // spelled another way
+      expect(await search(owner.phone)).toContain(draft.id);
+      expect(await search("ما في هيك محل")).toEqual([]);
+      const { applications } = (await call(summary.GET, { as: admin })).data;
+      expect(applications.count).toBeGreaterThanOrEqual(2);
+      expect([oldest.id, sameTime.id]).toContain(applications.first[0].id);
       const broken = { as: admin, query: { cursor: "nonsense" } };
       expect((await call(stores.GET, broken)).code).toBe("VALIDATION_ERROR");
     });
