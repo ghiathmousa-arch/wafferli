@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنبيه طلب جديد · زبون قديم</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}@keyframes wfRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.85);opacity:0}}@keyframes wfShake{0%,55%,100%{transform:rotate(0)}8%{transform:rotate(-16deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-12deg)}32%{transform:rotate(10deg)}40%{transform:rotate(-6deg)}48%{transform:rotate(4deg)}}@keyframes wfPop{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}.wf-ring{animation:wfRing 1.6s ease-out infinite}.wf-ring2{animation-delay:.8s}.wf-shake{animation:wfShake 1.6s ease-in-out infinite;transform-origin:50% 10%}.wf-pop{animation:wfPop .28s ease-out}@media (prefers-reduced-motion: reduce){.wf-ring,.wf-shake,.wf-pop{animation:none}}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div style="position: absolute; inset: 0" aria-hidden="{{ bgHidden }}"><dc-import name="DashHome" new-orders="{{ n2 }}" hint-size="390px,1210px"></dc-import></div>
+<sc-if value="{{ show }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0; z-index: 10; background: rgba(31, 18, 53, 0.74); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+<section role="alertdialog" aria-modal="true" aria-labelledby="no-t" aria-describedby="no-d" class="wf-pop" style="width: 100%; background: #FFFFFF; border-radius: 24px; padding: 18px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(31, 18, 53, 0.35)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="height: 32px; padding: 0 12px; border-radius: 999px; background: #F6F3FC; color: #3B0F7A; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800"><sc-if value="{{ loud }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>عم يرن · مع اهتزاز</sc-if><sc-if value="{{ muted }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 10 4 4"/><path d="m21 10-4 4"/></svg>الصوت مكتوم</sc-if></span>
+<button type="button" onClick="{{ toggleMute }}" aria-label="{{ muteLabel }}" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: #F6F3FC; color: #3B0F7A; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><sc-if value="{{ loud }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 10 4 4"/><path d="m21 10-4 4"/></svg></sc-if><sc-if value="{{ muted }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg></sc-if></button>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<div aria-hidden="true" style="position: relative; width: 96px; height: 96px; margin-bottom: 4px"><span class="wf-ring" style="position: absolute; inset: 0; border-radius: 50%; background: #F7931E"></span><span class="wf-ring wf-ring2" style="position: absolute; inset: 0; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; inset: 0; border-radius: 50%; background: #F7931E; color: #1F1235; display: flex; align-items: center; justify-content: center"><span class="wf-shake" style="display: inline-flex"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span></span></div>
+<h2 id="no-t" style="margin: 0; font-size: 30px; line-height: 42px; font-weight: 800">طلب جديد!</h2>
+<p id="no-d" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #4F4866">طلب رقم <strong style="color: #1F1235"><span dir="ltr" style="unicode-bidi: isolate">{{ o.idt }}</span></strong> · وصل هلق</p>
+</div>
+<sc-if value="{{ o.first }}" hint-placeholder-val="{{ true }}"><div style="background: #F7931E; color: #1F1235; border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="font-size: 15px; line-height: 22px; font-weight: 800">زبون جديد، اتصل للتأكيد</strong><span style="font-size: 13px; line-height: 20px; font-weight: 700">{{ o.name }} · <span dir="ltr" style="unicode-bidi: isolate">{{ o.phone }}</span></span></div>
+<a href="{{ o.tel }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 14px; background: #1F1235; color: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصل</a>
+</div></sc-if>
+<dl style="margin: 0; display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; gap: 8px">
+<div style="background: #F6F3FC; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><dt style="font-size: 12px; line-height: 18px; font-weight: 700; color: #4F4866">المجموع</dt><dd style="margin: 0; font-size: 17px; line-height: 26px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px">{{ o.totalt }}</dd></div>
+<div style="background: #F6F3FC; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><dt style="font-size: 12px; line-height: 18px; font-weight: 700; color: #4F4866">عدد القطع</dt><dd style="margin: 0; font-size: 17px; line-height: 26px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ o.n }}</dd></div>
+<div style="background: #F6F3FC; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><dt style="font-size: 12px; line-height: 18px; font-weight: 700; color: #4F4866">{{ areaLabel }}</dt><dd style="margin: 0; font-size: 17px; line-height: 26px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ areaVal }}</dd></div>
+</dl>
+<div style="display: flex; flex-direction: column; gap: 10px"><a href="{{ viewHref }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%">شوف الطلب<span style="display: inline-flex; transform: rotate(180deg)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a><button type="button" onClick="{{ later }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #EDE7F8; color: #3B0F7A; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%">لاحقاً</button></div>
+<div role="timer" aria-live="off" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; font-weight: 700; color: #4F4866"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span style="flex: 1">إذا ما رديت خلال 3 دقايق رح نذكّرك</span><strong style="font-size: 15px; color: #1F1235; font-variant-numeric: tabular-nums"><span dir="ltr" style="unicode-bidi: isolate">{{ mmss }}</span></strong></div>
+<span aria-hidden="true" style="height: 4px; border-radius: 999px; background: #E6E0F2; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{ pct }}; background: #5B21B6; border-radius: 999px"></span></span>
+</div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"first": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props, s = this.state || {};
+const O = {"first": {"id": 1046, "idt": "#1046", "st": "new", "ago": "من 2 دقيقة", "time": "6:47 م", "name": "سامر", "ini": "س", "phone": "0944 218 307", "tel": "tel:+963944218307", "callLabel": "اتصل بـسامر", "first": true, "isDel": true, "isPick": false, "area": "المزة", "modeText": "توصيل · المزة", "street": "شارع الفيلات الغربية", "building": "بناء 14", "floor": "الطابق الثالث", "landmark": "قرب صيدلية الشفاء", "note": "بلا بصل لو سمحت، والجرس خربان، رنّ عالموبايل لما توصل.", "hasNote": true, "why": "", "hasWhy": false, "n": 3, "nText": "3 قطع", "sub": 475, "subt": "475 ل.س", "subLabel": "سعر القطع (3 قطع)", "loyal": 0, "hasLoyal": false, "loyalt": "−0", "fee": 25, "feet": "25 ل.س", "feeLabel": "أجرة التوصيل · المزة", "total": 500, "totalt": "500 ل.س", "items": [{"name": "وجبة برغر دبل", "opt": "الحجم: كبير · إضافة جبنة", "hasOpt": true, "q": 2, "unit": "200 ل.س", "line": "400 ل.س"}, {"name": "مشروب غازي", "opt": "الحجم: وسط", "hasOpt": true, "q": 1, "unit": "75 ل.س", "line": "75 ل.س"}]}, "back": {"id": 1045, "idt": "#1045", "st": "new", "ago": "من 6 دقايق", "time": "6:43 م", "name": "لينا", "ini": "ل", "phone": "0933 554 120", "tel": "tel:+963933554120", "callLabel": "اتصل بـلينا", "first": false, "isDel": false, "isPick": true, "area": "", "modeText": "استلام من المحل", "street": "", "building": "", "floor": "", "landmark": "", "note": "", "hasNote": false, "why": "", "hasWhy": false, "n": 1, "nText": "قطعة وحدة", "sub": 200, "subt": "200 ل.س", "subLabel": "سعر القطع (قطعة وحدة)", "loyal": 0, "hasLoyal": false, "loyalt": "−0", "fee": 0, "feet": "0 ل.س", "feeLabel": "", "total": 200, "totalt": "200 ل.س", "items": [{"name": "وجبة برغر دبل", "opt": "الحجم: وسط", "hasOpt": true, "q": 1, "unit": "200 ل.س", "line": "200 ل.س"}]}};
+const o = (p.first ?? true) ? O.first : O.back;
+const el = Math.max(0, Math.floor(((s.now || 0) - (this.t0 || 0)) / 1000));
+const left = 180 - (el % 180);
+const muted = !!s.muted;
+return { n2: 2, o, show: !s.hidden, bgHidden: s.hidden ? 'false' : 'true', loud: !muted, muted,
+muteLabel: muted ? 'شغّل الصوت' : 'اكتم الصوت', toggleMute: () => this.setState({ muted: !muted }),
+areaLabel: o.isDel ? 'المنطقة' : 'الاستلام', areaVal: o.isDel ? o.area : 'من المحل',
+viewHref: o.isDel ? 'DashOrder.dc.html' : 'DashOrderPickup.dc.html',
+later: () => this.setState({ hidden: true }),
+mmss: Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), pct: (left / 180 * 100).toFixed(1) + '%' };
+}
+componentDidMount() {
+this.t0 = Date.now();
+this.setState({ now: this.t0 });
+this.iv = setInterval(() => this.setState({ now: Date.now() }), 1000);
+}
+componentWillUnmount() {
+clearInterval(this.iv);
+}
+}
+</script>
+</body>
+</html>

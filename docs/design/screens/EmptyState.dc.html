@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحالة الفارغة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; min-height: 420px; box-sizing: border-box; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; background: #F6F3FC; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<sc-if value="{{ is_cart }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: relative; width: 128px; height: 128px; margin-bottom: 8px">
+<div style="width: 128px; height: 128px; border-radius: 50%; background: #EDE7F8; color: #5B21B6; display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+<span style="position: absolute; top: 6px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; bottom: 10px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #5B21B6"></span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">سلتك فاضية</h2>
+<p style="margin: 0; max-width: 280px; font-size: 15px; line-height: 26px; color: #6B6480">تصفّح العروض وضيف اللي بيعجبك، وبتلاقيه هون.</p>
+<a href="Home.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 8px">تصفّح العروض</a>
+</sc-if>
+<sc-if value="{{ is_search }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: relative; width: 128px; height: 128px; margin-bottom: 8px">
+<div style="width: 128px; height: 128px; border-radius: 50%; background: #EDE7F8; color: #5B21B6; display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+<span style="position: absolute; top: 6px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; bottom: 10px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #5B21B6"></span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">ما لقينا شي</h2>
+<p style="margin: 0; max-width: 280px; font-size: 15px; line-height: 26px; color: #6B6480">جرّب كلمة تانية، أو شيل بعض الفلاتر.</p>
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 16px; background: #EDE7F8; color: #3B0F7A; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 8px">شيل الفلاتر</a>
+</sc-if>
+<sc-if value="{{ is_shops }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: relative; width: 128px; height: 128px; margin-bottom: 8px">
+<div style="width: 128px; height: 128px; border-radius: 50%; background: #EDE7F8; color: #5B21B6; display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-5h4v5"/></svg></div>
+<span style="position: absolute; top: 6px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; bottom: 10px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #5B21B6"></span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">ما في محلات بهالتصنيف</h2>
+<p style="margin: 0; max-width: 280px; font-size: 15px; line-height: 26px; color: #6B6480">جرّب تصنيف تاني، أو شوف كل المحلات.</p>
+<a href="Shops.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 16px; background: #EDE7F8; color: #3B0F7A; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 8px">كل المحلات</a>
+</sc-if>
+<sc-if value="{{ is_orders }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: relative; width: 128px; height: 128px; margin-bottom: 8px">
+<div style="width: 128px; height: 128px; border-radius: 50%; background: #EDE7F8; color: #5B21B6; display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
+<span style="position: absolute; top: 6px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; bottom: 10px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #5B21B6"></span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">ما عندك طلبات لسّا</h2>
+<p style="margin: 0; max-width: 280px; font-size: 15px; line-height: 26px; color: #6B6480">أول طلب إلك رح يطلع هون، ومنه بتتابع وين صار.</p>
+<a href="Home.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 8px">تصفّح العروض</a>
+</sc-if>
+<sc-if value="{{ is_orders_now }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: relative; width: 128px; height: 128px; margin-bottom: 8px">
+<div style="width: 128px; height: 128px; border-radius: 50%; background: #EDE7F8; color: #5B21B6; display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
+<span style="position: absolute; top: 6px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #F7931E"></span>
+<span style="position: absolute; bottom: 10px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: #5B21B6"></span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">ما عندك طلبات هلأ</h2>
+<p style="margin: 0; max-width: 280px; font-size: 15px; line-height: 26px; color: #6B6480">لما تطلب شي، بتتابعه من هون خطوة بخطوة.</p>
+<a href="Home.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; margin-top: 8px">تصفّح العروض</a>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["cart", "search", "orders", "orders_now", "shops"], "default": "cart"}, "$preview": {"width": 390, "height": 420}}'>
+class Component extends DCLogic {
+renderVals() {
+const k = this.props.kind ?? 'cart';
+return { is_cart: k === 'cart', is_search: k === 'search', is_orders: k === 'orders', is_orders_now: k === 'orders_now', is_shops: k === 'shops' };
+}
+}
+</script>
+</body>
+</html>

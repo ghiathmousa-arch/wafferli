@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مكوّنات لوحة المحل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1000px; box-sizing: border-box; padding: 56px; background: #F6F3FC; display: flex; flex-direction: column; gap: 56px; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<header style="display: flex; align-items: center; gap: 16px">
+<img src="/_blob/eb6cb914ca9b4c0251d778eb4c0ff771" alt="" style="width: 64px; height: 64px; border-radius: 18px; display: block">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 36px; line-height: 52px; font-weight: 800">مكوّنات لوحة المحل</h1><span style="height: 28px; padding: 0 10px; border-radius: 999px; background: #F7931E; color: #1F1235; display: inline-flex; align-items: center; font-size: 13px; font-weight: 800">لوحة المحل</span></div><p style="margin: 0; font-size: 16px; line-height: 26px; color: #6B6480">لوحة ويب لأصحاب المحلات، بتنفتح من متصفح الموبايل وبتنثبّت على الشاشة الرئيسية. الشريط العلوي بنفسجي غامق حتى ما تنخلط مع تطبيق الزبون.</p></div>
+</header>
+<section style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 24px; line-height: 36px; font-weight: 800">الشريط العلوي</h2><p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B6480">شعار المحل واسمه، وشارة "لوحة المحل"، ومفتاح كبير لحالة المحل. الضغط عليه بيقلب الحالة.</p></div><div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start"><figure style="margin: 0; width: 390px; display: flex; flex-direction: column; gap: 10px"><figcaption style="font-size: 14px; line-height: 22px; font-weight: 700; color: #6B6480">مفتوح</figcaption><div style="border-radius: 20px; overflow: hidden; border: 1px solid #E6E0F2; background: #F6F3FC"><dc-import name="DashTopBar" open="{{ yes }}" hint-size="390px,76px"></dc-import></div></figure><figure style="margin: 0; width: 390px; display: flex; flex-direction: column; gap: 10px"><figcaption style="font-size: 14px; line-height: 22px; font-weight: 700; color: #6B6480">مغلق (مسكّر هلأ)</figcaption><div style="border-radius: 20px; overflow: hidden; border: 1px solid #E6E0F2; background: #F6F3FC"><dc-import name="DashTopBar" open="{{ no }}" hint-size="390px,76px"></dc-import></div></figure></div></section>
+<section style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 24px; line-height: 36px; font-weight: 800">شريط التنقل السفلي</h2><p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B6480">أربع تبويبات. الرقم الأحمر على "الطلبات" هو عدد الطلبات الجديدة اللي لسّا ما انردّ عليها.</p></div><div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start"><figure style="margin: 0; width: 390px; display: flex; flex-direction: column; gap: 10px"><figcaption style="font-size: 14px; line-height: 22px; font-weight: 700; color: #6B6480">الرئيسية فعّالة، 3 طلبات جديدة</figcaption><div style="border-radius: 20px; overflow: hidden; border: 1px solid #E6E0F2; background: #F6F3FC"><dc-import name="DashNav" active="home" new-orders="{{ three }}" hint-size="390px,72px"></dc-import></div></figure><figure style="margin: 0; width: 390px; display: flex; flex-direction: column; gap: 10px"><figcaption style="font-size: 14px; line-height: 22px; font-weight: 700; color: #6B6480">الطلبات فعّالة</figcaption><div style="border-radius: 20px; overflow: hidden; border: 1px solid #E6E0F2; background: #F6F3FC"><dc-import name="DashNav" active="orders" new-orders="{{ three }}" hint-size="390px,72px"></dc-import></div></figure><figure style="margin: 0; width: 390px; display: flex; flex-direction: column; gap: 10px"><figcaption style="font-size: 14px; line-height: 22px; font-weight: 700; color: #6B6480">عروضي فعّالة، ما في طلبات جديدة</figcaption><div style="border-radius: 20px; overflow: hidden; border: 1px solid #E6E0F2; background: #F6F3FC"><dc-import name="DashNav" active="offers" new-orders="{{ zero }}" hint-size="390px,72px"></dc-import></div></figure></div></section>
+<section style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 24px; line-height: 36px; font-weight: 800">حالات الطلب</h2><p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B6480">كل حالة إلها لون وكلمة. "جديد" برتقالي لأنه لازم ينتبهله المحل فوراً.</p></div><div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0F2"><dc-import name="StatusChip" status="new" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="preparing" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="ready" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="courier" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="delivered" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="rejected" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="cancelled" hint-size="110px,28px"></dc-import></div></section>
+<section style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 24px; line-height: 36px; font-weight: 800">حالات العرض</h2><p style="margin: 0; font-size: 15px; line-height: 24px; color: #6B6480">"قيد المراجعة" للعروض الأولى للمحل الجديد قبل ما توافق عليها الإدارة.</p></div><div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 24px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E6E0F2"><dc-import name="StatusChip" status="published" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="review" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="expired" hint-size="110px,28px"></dc-import><dc-import name="StatusChip" status="soldout" hint-size="110px,28px"></dc-import></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1000, "height": 1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return { yes: true, no: false, three: 3, zero: 0 };
+}
+}
+</script>
+</body>
+</html>

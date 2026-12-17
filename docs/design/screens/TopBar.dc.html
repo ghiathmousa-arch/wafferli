@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشريط العلوي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 100%; height: {{ h }}; box-sizing: border-box; padding: 0 12px; background: #FFFFFF; border-bottom: 1px solid #E6E0F2; display: flex; align-items: center; gap: 8px; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<sc-if value="{{ back }}" hint-placeholder-val="{{ true }}"><a href="{{ backHref }}" aria-label="رجوع" style="position: relative; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #F6F3FC; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></sc-if>
+<h1 style="flex: 1; min-width: 0; margin: 0; padding: 0 4px; font-size: {{ size }}; line-height: 1.5; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ title }}</h1>
+<sc-if value="{{ search }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px"><a href="Search.dc.html" aria-label="بحث" style="position: relative; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #F6F3FC; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></sc-if>
+<sc-if value="{{ share }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px"><a href="#" aria-label="مشاركة" style="position: relative; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #F6F3FC; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></a></div></sc-if>
+<sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><a href="#" aria-label="خيارات" style="position: relative; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #F6F3FC; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></a></sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title": {"editor": "text", "default": "تفاصيل الطلب"}, "back": {"editor": "boolean", "default": false}, "actions": {"editor": "enum", "options": ["none", "search", "share", "more"], "default": "none"}, "large": {"editor": "boolean", "default": false}, "count": {"editor": "int", "min": 0, "max": 99, "default": 3}, "$preview": {"width": 390, "height": 64}}'>
+class Component extends DCLogic {
+renderVals() {
+const a = this.props.actions ?? 'none';
+const large = !!this.props.large;
+const count = this.props.count ?? 3;
+return { title: this.props.title ?? 'تفاصيل الطلب', back: !!(this.props.back ?? false), search: a === 'search' || a === 'search-cart', share: a === 'share' || a === 'share-favorite', backHref: this.props.backHref ?? 'Home.dc.html', more: a === 'more',
+h: large ? '72px' : '64px', size: large ? '24px' : '18px', count: count, hasCount: count > 0 };
+}
+}
+</script>
+</body>
+</html>

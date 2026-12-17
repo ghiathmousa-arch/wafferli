@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنبيهات من وفرلي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #F6F3FC; display: flex; flex-direction: column; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<dc-import name="DashTopBar" open="{{ yes }}" hint-size="390px,76px"></dc-import>
+<div style="background: #FFFFFF; height: 60px; padding: 0 8px; display: flex; align-items: center; gap: 4px; box-shadow: 0 6px 16px rgba(59, 15, 122, 0.06)"><a href="DashSettings.dc.html" aria-label="رجوع للإعدادات" style="width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #1F1235"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><h1 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">تنبيهات من وفرلي</h1></div>
+<main style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px"><section aria-label="حالة المحل" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 10px rgba(59, 15, 122, 0.05)">
+<div style="display: flex; align-items: center; justify-content: space-between"><strong style="font-size: 17px; font-weight: 800">حالة محلك</strong><dc-import name="StatusChip" status="shop_active" hint-size="72px,28px"></dc-import></div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 14px; background: #F6F3FC"><span style="font-size: 14px; font-weight: 700; color: #4F4866">عدد المخالفات آخر 30 يوم</span><strong style="font-size: 20px; font-weight: 800">{{ vCount }}</strong></div></section><sc-if value="{{ hasAny }}" hint-placeholder-val="{{ true }}"><ul aria-label="التنبيهات" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px"><sc-for list="{{ list }}" as="n" hint-placeholder-count="4"><li style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 10px rgba(59, 15, 122, 0.05); gap: 0; padding: 0; overflow: hidden; border: 2px solid {{ n.bd }}">
+<button type="button" onClick="{{ n.toggle }}" aria-expanded="{{ n.exp }}" style="width: 100%; border: 0; background: transparent; padding: 14px 16px; font-family: inherit; color: #1F1235; text-align: right; display: flex; flex-direction: column; gap: 8px; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; width: 100%"><dc-import name="StatusChip" status="{{ n.chip }}" hint-size="96px,28px"></dc-import><span style="margin-right: auto; font-size: 12px; font-weight: 700; color: #4F4866">{{ n.date }}</span><span style="display: inline-flex; color: #6B6480; transform: rotate({{ n.rot }})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span>
+<strong style="font-size: 16px; line-height: 24px; font-weight: 800">{{ n.title }}</strong>
+<sc-if value="{{ n.closed }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; line-height: 22px; font-weight: 600; color: #4F4866">{{ n.why }}</span></sc-if></button>
+<sc-if value="{{ n.hasOrder }}" hint-placeholder-val="{{ true }}"><div style="padding: 0 16px 12px; margin-top: -4px"><a href="DashOrders.dc.html" style="min-height: 32px; padding: 0 10px; border-radius: 10px; background: #EDE7F8; color: #3B0F7A; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; text-decoration: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>الطلب <span dir="ltr" style="unicode-bidi: isolate">{{ n.order }}</span></a></div></sc-if>
+<sc-if value="{{ n.open }}" hint-placeholder-val="{{ false }}"><div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 15px; line-height: 26px">{{ n.full }}</p>
+<div style="border-radius: 16px; background: #F6F3FC; padding: 12px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; line-height: 22px; font-weight: 700; color: #3B0F7A">إذا عندك اعتراض تواصل مع الإدارة</span>
+<a href="https://wa.me/963944000000" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #EDE7F8; color: #3B0F7A; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%; height: 48px; font-size: 16px; background: #DCFCE7; color: #166534"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 9c0 3 2.5 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>تواصل عالواتساب</a></div></div></sc-if>
+</li></sc-for></ul></sc-if><sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 40px 24px">
+<div aria-hidden="true" style="position: relative; width: 120px; height: 120px"><span style="position: absolute; inset: 0; border-radius: 50%; background: #DCFCE7"></span><span style="position: absolute; inset: 22px; border-radius: 50%; background: #15803D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: #F7931E"></span></div>
+<h2 style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 800; font-size: 20px">ما في أي تنبيهات، شغلك ممتاز</h2><p style="margin: 0; max-width: 270px; font-size: 14px; line-height: 22px; color: #4F4866">أي تنبيه أو مخالفة من إدارة وفرلي بتطلع هون.</p></div></sc-if></main>
+<div style="position: sticky; bottom: 0; z-index: 5; box-shadow: 0 -6px 20px rgba(59, 15, 122, 0.08)"><dc-import name="DashNav" active="settings" new-orders="{{ two }}" hint-size="390px,72px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"empty": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 1240}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props, s = this.state || {};
+const L = (p.empty ?? false) ? [] : [{"t": "violation", "title": "طلب وصل ناقص", "why": "زبون اشتكى إنو الطلب وصل ناقص مشروب، وأكّدت الغلط لما تواصلنا معك.", "order": "#1042", "date": "14 كانون الأول", "full": "بتاريخ 14 كانون الأول اشتكى زبون إنو طلب ⁦#1042⁩ وصله ناقص مشروب غازي. تواصلنا معك وأكّدت إنو المشروب نسي بالمحل. انسجلت مخالفة على المحل. تكرار المخالفات بيحوّل المحل لحالة \"تحت المراجعة\"، فدقّق الطلب قبل ما يطلع."}, {"t": "warn", "title": "رفضت 3 طلبات بأسبوع وحد", "why": "نسبة الرفض عندك أعلى من العادي. حدّث العروض اللي خلصت أو علّمها \"نفد مؤقتاً\".", "order": "#1039", "date": "9 كانون الأول", "full": "من 2 لـ 9 كانون الأول رفضت 3 طلبات، وأغلبها بسبب \"العرض خلص\". إذا خلص عرض، علّمه \"نفد مؤقتاً\" من عروضي، هيك الزبون ما بيطلبه وما بينحسب عليك رفض."}, {"t": "suspend", "title": "إيقاف مؤقت ليوم واحد", "why": "ما رديت على 4 طلبات ورا بعض، فوقّفنا الطلب من محلك يوم كامل. خلص الإيقاف.", "order": "#0988", "date": "20 تشرين الثاني", "full": "بتاريخ 20 تشرين الثاني وصلت 4 طلبات ورا بعض وما انرد عليها، وانلغت تلقائياً. وقّفنا الطلب من محلك يوم كامل، وعروضك ضلّت ظاهرة. رجع المحل فعّال بتاريخ 21 تشرين الثاني."}, {"t": "warn", "title": "صورة عرض ما بتطابق الوصف", "why": "صورة \"عرض العيلة\" كانت لوجبة تانية. بدّلناها لما بعتّ الصورة الصح.", "order": "", "date": "2 تشرين الثاني", "full": "زبون نبّهنا إنو صورة \"عرض العيلة: 4 برغر\" كانت لوجبة تانية. تواصلنا معك وبدّلت الصورة بنفس اليوم، شكراً لسرعتك."}];
+const open = s.open !== undefined ? s.open : 0;
+return { yes: true, two: 2, vCount: L.filter((n) => n.t === 'violation').length, hasAny: L.length > 0, empty: L.length === 0,
+list: L.map((n, i) => { const on = i === open; return Object.assign({}, n, { chip: 'n_' + n.t, open: on, closed: !on, exp: on ? 'true' : 'false', rot: on ? '180deg' : '0deg',
+  bd: on ? '#D9D1EA' : 'transparent', hasOrder: !!n.order, toggle: () => this.setState({ open: on ? -1 : i }) }); }) };
+}
+}
+</script>
+</body>
+</html>

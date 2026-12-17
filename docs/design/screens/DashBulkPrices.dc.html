@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تعديل الأسعار</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #F6F3FC; display: flex; flex-direction: column; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<header style="position: sticky; top: 0; z-index: 6; background: #FFFFFF; height: 64px; padding: 0 8px; display: flex; align-items: center; gap: 4px; box-shadow: 0 6px 16px rgba(59, 15, 122, 0.06)"><a href="DashOffers.dc.html" aria-label="رجوع لعروضي" style="width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #1F1235"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><h1 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">تعديل الأسعار</h1></header>
+<main style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 16px; background: #DCFCE7; color: #166534; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>انحفظت الأسعار الجديدة</p></sc-if>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgba(59, 15, 122, 0.05)">
+<h2 style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 800">زيادة بنسبة % لكل العروض</h2>
+<div style="display: flex; gap: 10px; align-items: stretch"><label style="flex: 1; min-width: 0; min-height: 52px; box-sizing: border-box; border: 1.5px solid #8F85AD; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 0 14px"><span style="font-size: 18px; font-weight: 800; color: #4F4866">%</span><input inputmode="numeric" aria-label="نسبة الزيادة" value="{{ pct }}" onChange="{{ onPct }}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 16px; color: #1F1235; font-size: 18px; font-weight: 800"></label>
+<button type="button" onClick="{{ apply }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%; flex: none; width: auto; padding: 0 18px; white-space: nowrap; font-size: 16px">طبّق على الكل</button></div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; color: #4F4866">بتزيد السعر قبل وبعد، وبتتقرّب لأقرب 5 ليرات. فيك تعدّل أي سعر لحاله بعدين.</p></section>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 8px 16px 4px; box-shadow: 0 2px 10px rgba(59, 15, 122, 0.05)">
+<div style="display: flex; gap: 8px; padding: 8px 0; font-size: 13px; font-weight: 800; color: #4F4866"><span style="flex: 1">العرض</span><span style="width: 88px; text-align: center">قبل</span><span style="width: 88px; text-align: center">بعد</span></div>
+<ul style="list-style: none; margin: 0; padding: 0"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="6"><li style="padding: 12px 0; border-top: {{ r.bd }}; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: flex-start; gap: 8px">
+<span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px"><img src="{{ r.img }}" alt="" style="flex: none; width: 36px; height: 36px; border-radius: 10px; object-fit: cover; display: block"><span style="display: flex; flex-direction: column; min-width: 0"><strong style="font-size: 14px; line-height: 20px; font-weight: 800">{{ r.name }}</strong><span style="font-size: 12px; line-height: 18px; font-weight: 700; color: #4F4866">{{ r.sub }}</span></span></span>
+<sc-if value="{{ r.isDisc }}" hint-placeholder-val="{{ true }}"><label style="flex: none; width: 88px; display: flex; flex-direction: column; gap: 2px; align-items: stretch"><input inputmode="numeric" aria-label="{{ r.beforeLabel }}" value="{{ r.before }}" onChange="{{ r.onBefore }}" style="width: 100%; height: 44px; box-sizing: border-box; border-radius: 12px; padding: 0 8px; font-family: inherit; font-size: 16px; font-weight: 800; color: #1F1235; text-align: center; font-variant-numeric: tabular-nums; border: 1.5px solid {{ r.bBc }}; background: {{ r.bBg }}"><span style="font-size: 11px; line-height: 16px; font-weight: 600; color: #6B6480; text-align: center">{{ r.bOld }}</span><sc-if value="{{ r.bChanged }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 16px; font-weight: 800; color: #5B21B6; text-align: center">كان {{ r.bWas }}</span></sc-if></label></sc-if><sc-if value="{{ r.isFixed }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 88px; height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #6B6480">—</span></sc-if>
+<label style="flex: none; width: 88px; display: flex; flex-direction: column; gap: 2px; align-items: stretch"><input inputmode="numeric" aria-label="{{ r.afterLabel }}" value="{{ r.after }}" onChange="{{ r.onAfter }}" style="width: 100%; height: 44px; box-sizing: border-box; border-radius: 12px; padding: 0 8px; font-family: inherit; font-size: 16px; font-weight: 800; color: #1F1235; text-align: center; font-variant-numeric: tabular-nums; border: 1.5px solid {{ r.aBc }}; background: {{ r.aBg }}"><span style="font-size: 11px; line-height: 16px; font-weight: 600; color: #6B6480; text-align: center">{{ r.aOld }}</span><sc-if value="{{ r.aChanged }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 16px; font-weight: 800; color: #5B21B6; text-align: center">كان {{ r.aWas }}</span></sc-if></label>
+</div><sc-if value="{{ r.bad }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 800; color: #B42318">السعر بعد لازم يكون أقل من قبل</span></sc-if></li></sc-for></ul></section>
+<sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ reset }}" style="align-self: center; min-height: 44px; border: 0; background: transparent; color: #5B21B6; font-family: inherit; font-size: 15px; font-weight: 800; text-decoration: underline; cursor: pointer">رجّع الأسعار متل ما كانت</button></sc-if>
+</main>
+<div style="position: sticky; bottom: 0; z-index: 5; margin-top: auto; background: #FFFFFF; padding: 12px 16px 16px; box-shadow: 0 -8px 24px rgba(59, 15, 122, 0.10)"><button type="button" onClick="{{ save }}" aria-disabled="{{ saveDis }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%; background: {{ saveBg }}; color: {{ saveFg }}">{{ saveText }}</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"applied": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props, s = this.state || {};
+const BASE = [{"id": 1, "name": "قهوة باردة", "img": "/_blob/8a0b43be3d01ddec59f61c676c376f7c", "kind": "discount", "before": 120, "after": 90, "left": "باقي 50 دقيقة", "tc": "#B42318", "st": "published", "sold": false}, {"id": 2, "name": "وجبة برغر دبل", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "kind": "discount", "before": 275, "after": 200, "left": "باقي 5 ساعات", "tc": "#9A4F00", "st": "published", "sold": false}, {"id": 3, "name": "برغر كلاسيك", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "kind": "discount", "before": 190, "after": 150, "left": "باقي 3 أيام", "tc": "#4F4866", "st": "published", "sold": false}, {"id": 4, "name": "عرض العيلة: 4 برغر", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "kind": "fixed", "before": 0, "after": 520, "left": "باقي أسبوع", "tc": "#4F4866", "st": "published", "sold": true}, {"id": 5, "name": "ميلك شيك فانيلا", "img": "/_blob/8a0b43be3d01ddec59f61c676c376f7c", "kind": "discount", "before": 110, "after": 85, "left": "بينزل بعد الموافقة", "tc": "#4F4866", "st": "review", "sold": false}, {"id": 6, "name": "بطاطا كبيرة مع صوص", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "kind": "discount", "before": 80, "after": 60, "left": "بينزل بعد الموافقة", "tc": "#4F4866", "st": "review", "sold": false}, {"id": 7, "name": "وجبة الغدا", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "kind": "discount", "before": 240, "after": 180, "left": "خلص أمس", "tc": "#4F4866", "st": "expired", "sold": false}, {"id": 8, "name": "مشروب غازي", "img": "/_blob/8a0b43be3d01ddec59f61c676c376f7c", "kind": "discount", "before": 125, "after": 75, "left": "خلص من 3 أيام", "tc": "#4F4866", "st": "expired", "sold": false}].filter((f) => f.st !== 'expired');
+const orig = s.orig || Object.fromEntries(BASE.map((f) => [f.id, { before: String(f.before), after: String(f.after) }]));
+const preset = (p.applied ?? false) && !s.vals ? Object.fromEntries(BASE.map((f) => [f.id, { before: String(Math.round(f.before * 1.1 / 5) * 5), after: String(Math.round(f.after * 1.1 / 5) * 5) }])) : null;
+const vals = s.vals || preset || orig;
+const num = (x) => parseInt(String(x).replace(/[^0-9]/g, ''), 10) || 0;
+const pct = s.pct !== undefined ? s.pct : '10';
+const old = (x) => num(x) ? '= ' + (num(x) * 100).toLocaleString('en-US') : '';
+const setV = (id, k, v) => this.setState({ vals: Object.assign({}, vals, { [id]: Object.assign({}, vals[id], { [k]: v }) }), saved: false });
+let changes = 0, bad = false;
+const rows = BASE.map((f, i) => { const v = vals[f.id], o = orig[f.id];
+  const bc = f.kind === 'discount' && num(v.before) !== num(o.before), ac = num(v.after) !== num(o.after);
+  const isBad = f.kind === 'discount' && num(v.after) >= num(v.before); if (isBad) bad = true; if (bc || ac) changes++;
+  const pc = f.kind === 'discount' && num(v.before) ? Math.round((num(v.before) - num(v.after)) / num(v.before) * 100) : 0;
+  return { name: f.name, img: f.img, bd: i ? '1px solid #EEE9F7' : '0', isDisc: f.kind === 'discount', isFixed: f.kind === 'fixed',
+    sub: f.kind === 'fixed' ? 'سعر ثابت' : (isBad ? 'خصم غلط' : 'خصم ' + pc + '%'),
+    before: v.before, after: v.after, beforeLabel: 'السعر قبل: ' + f.name, afterLabel: 'السعر بعد: ' + f.name,
+    onBefore: (e) => setV(f.id, 'before', e.target.value), onAfter: (e) => setV(f.id, 'after', e.target.value),
+    bOld: old(v.before), aOld: old(v.after), bWas: o.before, aWas: o.after, bChanged: bc, aChanged: ac,
+    bBc: bc ? '#5B21B6' : '#8F85AD', bBg: bc ? '#F6F3FC' : '#FFFFFF', aBc: isBad ? '#B42318' : (ac ? '#5B21B6' : '#8F85AD'), aBg: ac ? '#F6F3FC' : '#FFFFFF', bad: isBad }; });
+const ok = changes > 0 && !bad;
+return { rows, pct, onPct: (e) => this.setState({ pct: e.target.value }),
+apply: () => { const k = 1 + num(pct) / 100; const r = (x) => String(Math.round(num(x) * k / 5) * 5);
+  this.setState({ vals: Object.fromEntries(BASE.map((f) => [f.id, { before: f.kind === 'discount' ? r(vals[f.id].before) : vals[f.id].before, after: r(vals[f.id].after) }])), saved: false }); },
+dirty: changes > 0, reset: () => this.setState({ vals: orig }),
+saveText: changes ? 'حفظ التعديلات (' + changes + ')' : 'حفظ التعديلات', saveDis: ok ? 'false' : 'true', saveBg: ok ? '#5B21B6' : '#E9E5F1', saveFg: ok ? '#FFFFFF' : '#6B6480',
+save: () => { if (ok) this.setState({ orig: vals, vals, saved: true }); }, saved: !!s.saved };
+}
+}
+</script>
+</body>
+</html>
