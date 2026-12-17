@@ -417,7 +417,7 @@ model Offer {
   title           String
   titleNormalized String // normalizeArabic(title), written on every save
   description     String?
-  imageUrl        String?
+  imageUrl        String? // required by the API; null only on rows from before that rule
   kind            OfferKind
   priceBefore     Int? // only for DISCOUNT
   priceAfter      Int
@@ -597,12 +597,12 @@ model Complaint {
   id             String          @id @default(cuid())
   orderId        String
   customerId     String
-  reason         String
+  reason         String // a code of COMPLAINT_REASONS in packages/shared
   details        String?
   photoUrl       String?
   status         ComplaintStatus @default(OPEN)
   adminNote      String?
-  responsibility Responsibility  @default(NONE)
+  responsibility Responsibility  @default(NONE) // starts as the reason says; the admin sets the final one
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 

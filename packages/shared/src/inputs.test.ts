@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { loginSchema, registerSchema } from "./auth";
 import { ERRORS, isErrorCode } from "./errors";
 import { normalizePhone, phoneSchema } from "./fields";
+import { createOfferSchema, updateOfferSchema } from "./offers";
 import { createOrderSchema, storeTransitionSchema } from "./orders";
-import { describeReason, REJECT_REASONS, STORE_CANCEL_REASONS } from "./reasons";
+import { COMPLAINT_REASONS, describeReason, REJECT_REASONS, STORE_CANCEL_REASONS } from "./reasons";
 
 describe("phone", () => {
   it.each([
@@ -101,7 +102,40 @@ describe("store transitions", () => {
   });
 });
 
+describe("offer image", () => {
+  const offer = { title: "بيتزا", kind: "FIXED", priceAfter: 400 };
+  const imageUrl = "https://res.cloudinary.com/demo/image/upload/v1/a.webp";
+
+  it.each([undefined, null, "", "a.webp"])("refuses a new offer with image %j", (image) => {
+    const result = createOfferSchema.safeParse({ ...offer, imageUrl: image });
+    expect(result.error?.issues).toMatchObject([{ path: ["imageUrl"], message: "ضيف صورة للعرض" }]);
+  });
+
+  it("can be replaced or left alone by an edit, but not removed", () => {
+    expect(createOfferSchema.safeParse({ ...offer, imageUrl }).success).toBe(true);
+    expect(updateOfferSchema.safeParse({ imageUrl }).success).toBe(true);
+    expect(updateOfferSchema.parse({ priceAfter: 300 })).toEqual({ priceAfter: 300 });
+    expect(updateOfferSchema.safeParse({ imageUrl: null }).success).toBe(false);
+    expect(updateOfferSchema.safeParse({ imageUrl: "" }).success).toBe(false);
+  });
+});
+
 describe("reasons", () => {
+  it("starts every complaint with the store, except the open reason", () => {
+    const starts = Object.entries(COMPLAINT_REASONS).map(([code, reason]) => [
+      code,
+      reason.responsibility,
+    ]);
+    expect(starts).toEqual([
+      ["NOT_DELIVERED", "STORE"],
+      ["MISSING_OR_WRONG", "STORE"],
+      ["NOT_AS_DESCRIBED", "STORE"],
+      ["PRICE_MISMATCH", "STORE"],
+      ["LATE", "STORE"],
+      ["OTHER", "NONE"],
+    ]);
+  });
+
   it("blames the customer only where Ghiath's list says so", () => {
     const blamed = [...Object.entries(REJECT_REASONS), ...Object.entries(STORE_CANCEL_REASONS)]
       .filter(([, reason]) => reason.responsibility === "CUSTOMER")

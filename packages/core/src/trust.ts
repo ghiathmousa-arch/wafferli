@@ -23,7 +23,7 @@ export interface OpenOrderLimits {
 }
 
 /** Initial values; the admin can change them in Setting. */
-export const DEFAULT_OPEN_ORDER_LIMITS: OpenOrderLimits = { newCustomer: 1, trustedCustomer: 2 };
+export const DEFAULT_OPEN_ORDER_LIMITS: OpenOrderLimits = { newCustomer: 1, trustedCustomer: 3 };
 
 export function getOpenOrderLimit(
   isNew: boolean,

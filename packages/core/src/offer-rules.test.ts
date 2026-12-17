@@ -13,7 +13,7 @@ const now = new Date("2026-12-17T10:00:00Z");
 const offer: OfferContent = {
   title: "بيتزا",
   description: null,
-  imageUrl: null,
+  imageUrl: "https://x/old.webp",
   kind: "DISCOUNT",
   priceBefore: 500,
   priceAfter: 400,
@@ -41,6 +41,7 @@ describe("checkOfferContent", () => {
     [{ endsAt: offer.startsAt }, "ENDS_BEFORE_START"],
     [{ endsAt: new Date("2026-12-17T09:00:00Z") }, "ALREADY_ENDED"],
     [{ endsAt: now }, "ALREADY_ENDED"],
+    [{ imageUrl: null }, "IMAGE_REQUIRED"],
   ])("refuses %o: %s", (change, rule) => {
     expect(checkOfferContent({ ...offer, ...change }, now)?.rule).toBe(rule);
   });

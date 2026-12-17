@@ -101,6 +101,7 @@ const MESSAGES: Record<OfferRule, string> = {
   NOT_A_DISCOUNT: "السعر قبل الخصم لازم يكون أكبر من السعر بعده",
   ENDS_BEFORE_START: "العرض لازم يخلص بعد ما يبلّش",
   ALREADY_ENDED: "وقت نهاية العرض مرق",
+  IMAGE_REQUIRED: "ضيف صورة للعرض",
 };
 
 function assertContent(content: OfferContent): void {
@@ -126,7 +127,7 @@ export async function createOffer(
   const brandId = brand.id;
   const { optionGroupIds, hidden, startsAt = new Date(), ...fields } = input;
   assertContent({ ...fields, startsAt, optionGroupIds });
-  if (fields.imageUrl) assertOwnImage(fields.imageUrl, brandId);
+  assertOwnImage(fields.imageUrl, brandId);
   return getPrisma().$transaction(async (tx) => {
     await assertOwnGroups(tx, brandId, optionGroupIds);
     const offer = await tx.offer.create({

@@ -45,12 +45,22 @@ const AREAS = [
   "القدم",
 ];
 
+/** Public samples of Cloudinary's own demo account, so the seed needs no keys. */
+const sampleImage = (file: string) => `https://res.cloudinary.com/demo/image/upload/${file}`;
+const IMAGES = {
+  pizza: sampleImage("pizza.jpg"),
+  meal: sampleImage("samples/food/pot-mussels.jpg"),
+  grill: sampleImage("samples/food/fish-vegetables.jpg"),
+  sweets: sampleImage("samples/food/dessert.jpg"),
+};
+
 const categoryId = (name: string) => `seed-category-${CATEGORIES.indexOf(name) + 1}`;
 const areaId = (name: string) => `seed-area-${AREAS.indexOf(name) + 1}`;
 
 interface SeedOffer {
   title: string;
   description: string;
+  image: string;
   priceBefore?: number;
   priceAfter: number;
   days: number | null;
@@ -122,6 +132,7 @@ const STORES: SeedStore[] = [
       {
         title: "بيتزا مارغريتا",
         description: "عجينة طازة وجبنة موزاريلا.",
+        image: IMAGES.pizza,
         priceBefore: 550,
         priceAfter: 400,
         days: 7,
@@ -130,6 +141,7 @@ const STORES: SeedStore[] = [
       {
         title: "وجبة شاورما دجاج",
         description: "سندويشة عربي مع بطاطا ومخلل.",
+        image: IMAGES.meal,
         priceBefore: 450,
         priceAfter: 350,
         days: 3,
@@ -138,6 +150,7 @@ const STORES: SeedStore[] = [
       {
         title: "فروج مشوي كامل",
         description: "مع بطاطا وكبيس وتوم.",
+        image: IMAGES.grill,
         priceBefore: 1500,
         priceAfter: 1250,
         days: 5,
@@ -145,10 +158,18 @@ const STORES: SeedStore[] = [
       {
         title: "وجبة عائلية",
         description: "فروجين ومقبلات لأربع أشخاص.",
+        image: IMAGES.meal,
         priceAfter: 2800,
         days: null,
       },
-      { title: "كبة مشوية", description: "4 قطع.", priceBefore: 600, priceAfter: 480, days: 1 },
+      {
+        title: "كبة مشوية",
+        description: "4 قطع.",
+        image: IMAGES.grill,
+        priceBefore: 600,
+        priceAfter: 480,
+        days: 1,
+      },
     ],
   },
   {
@@ -180,6 +201,7 @@ const STORES: SeedStore[] = [
       {
         title: "بقلاوة مشكلة",
         description: "بالفستق الحلبي.",
+        image: IMAGES.sweets,
         priceBefore: 600,
         priceAfter: 500,
         days: 10,
@@ -188,14 +210,22 @@ const STORES: SeedStore[] = [
       {
         title: "كنافة نابلسية",
         description: "صحن لشخصين.",
+        image: IMAGES.sweets,
         priceBefore: 300,
         priceAfter: 220,
         days: 2,
       },
-      { title: "معمول بالتمر", description: "علبة 12 قطعة.", priceAfter: 350, days: null },
+      {
+        title: "معمول بالتمر",
+        description: "علبة 12 قطعة.",
+        image: IMAGES.sweets,
+        priceAfter: 350,
+        days: null,
+      },
       {
         title: "حلاوة الجبن",
         description: "مع قشطة وقطر.",
+        image: IMAGES.sweets,
         priceBefore: 400,
         priceAfter: 320,
         days: 4,
@@ -204,6 +234,7 @@ const STORES: SeedStore[] = [
       {
         title: "كاتو شوكولا",
         description: "قالب لثمن أشخاص.",
+        image: IMAGES.sweets,
         priceBefore: 1200,
         priceAfter: 950,
         days: 6,
@@ -359,6 +390,7 @@ async function main() {
             title: offer.title,
             titleNormalized: normalizeArabic(offer.title),
             description: offer.description,
+            imageUrl: offer.image,
             kind: offer.priceBefore ? ("DISCOUNT" as const) : ("FIXED" as const),
             priceBefore: offer.priceBefore ?? null,
             priceAfter: offer.priceAfter,

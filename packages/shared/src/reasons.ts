@@ -1,4 +1,3 @@
-/** PROVISIONAL lists (docs/REQUESTS.md): Ghiath confirms the wording and who is responsible. */
 export const RESPONSIBILITIES = ["STORE", "CUSTOMER", "PLATFORM", "NONE"] as const;
 export type ReasonResponsibility = (typeof RESPONSIBILITIES)[number];
 
@@ -8,7 +7,10 @@ export interface OrderReason {
   noteRequired?: boolean;
 }
 
-/** The store refuses a NEW order. */
+/**
+ * The store refuses a NEW order. PROVISIONAL, like STORE_CANCEL_REASONS
+ * (docs/REQUESTS.md): Ghiath confirms the wording and who is responsible.
+ */
 export const REJECT_REASONS = {
   SOLD_OUT: { label: "العرض خلص", responsibility: "STORE" },
   BUSY_OR_CLOSED: { label: "ضغط شغل / مسكّرين", responsibility: "STORE" },
@@ -35,6 +37,21 @@ export const OFFER_REJECT_REASONS = {
   OTHER: "غير هيك",
 } as const;
 
+/**
+ * A customer complains about an order. Complaint.reason stores the code, not the
+ * label. The responsibility is only where the complaint starts: the admin sets
+ * the final one.
+ */
+export const COMPLAINT_REASONS = {
+  NOT_DELIVERED: { label: "الطلب ما وصل", responsibility: "STORE" },
+  MISSING_OR_WRONG: { label: "ناقص أو غلط", responsibility: "STORE" },
+  NOT_AS_DESCRIBED: { label: "مختلف عن الصورة أو الوصف", responsibility: "STORE" },
+  PRICE_MISMATCH: { label: "السعر مختلف عن الفاتورة", responsibility: "STORE" },
+  LATE: { label: "تأخير كبير", responsibility: "STORE" },
+  OTHER: { label: "غير هيك", responsibility: "NONE" },
+} as const satisfies Record<string, OrderReason>;
+
+export type ComplaintReasonCode = keyof typeof COMPLAINT_REASONS;
 export type OfferRejectReasonCode = keyof typeof OFFER_REJECT_REASONS;
 export type RejectReasonCode = keyof typeof REJECT_REASONS;
 export type StoreCancelReasonCode = keyof typeof STORE_CANCEL_REASONS;

@@ -4,6 +4,7 @@ import { assertInteger } from "./assert";
 export interface OfferContent {
   title: string;
   description: string | null;
+  /** Required by checkOfferContent; null only on rows from before that rule. */
   imageUrl: string | null;
   kind: "DISCOUNT" | "FIXED";
   /** Only for DISCOUNT. */
@@ -16,18 +17,22 @@ export interface OfferContent {
   optionGroupIds: readonly string[];
 }
 
-export type OfferField = "priceBefore" | "priceAfter" | "endsAt";
+export type OfferField = "priceBefore" | "priceAfter" | "endsAt" | "imageUrl";
 export type OfferRule =
   | "PRICE_TOO_LOW"
   | "PRICE_BEFORE_REQUIRED"
   | "PRICE_BEFORE_NOT_ALLOWED"
   | "NOT_A_DISCOUNT"
   | "ENDS_BEFORE_START"
-  | "ALREADY_ENDED";
+  | "ALREADY_ENDED"
+  | "IMAGE_REQUIRED";
 
 /** The first broken rule, or null. */
 export function checkOfferContent(
-  offer: Pick<OfferContent, "kind" | "priceBefore" | "priceAfter" | "startsAt" | "endsAt">,
+  offer: Pick<
+    OfferContent,
+    "kind" | "priceBefore" | "priceAfter" | "startsAt" | "endsAt" | "imageUrl"
+  >,
   now: Date,
 ): { field: OfferField; rule: OfferRule } | null {
   const { kind, priceBefore, priceAfter, startsAt, endsAt } = offer;
@@ -42,6 +47,7 @@ export function checkOfferContent(
     if (endsAt <= startsAt) return { field: "endsAt", rule: "ENDS_BEFORE_START" };
     if (endsAt <= now) return { field: "endsAt", rule: "ALREADY_ENDED" };
   }
+  if (!offer.imageUrl) return { field: "imageUrl", rule: "IMAGE_REQUIRED" };
   return null;
 }
 

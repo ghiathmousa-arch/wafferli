@@ -5,13 +5,15 @@ import { pageSchema } from "./paging";
 export const OFFER_KINDS = ["DISCOUNT", "FIXED"] as const;
 
 const dateSchema = z.iso.datetime({ offset: true }).transform((text) => new Date(text));
-const imageUrlSchema = z.url().max(500);
 
 const offerFields = {
   title: lineSchema(3, 80, "اكتب اسم العرض"),
   description: textSchema(1, 1000).nullable(),
-  /** The address Cloudinary returned for an upload signed by POST /store/uploads/sign. */
-  imageUrl: imageUrlSchema.nullable(),
+  /**
+   * The address Cloudinary returned for an upload signed by POST /store/uploads/sign.
+   * Required: an edit may replace it, but never remove it.
+   */
+  imageUrl: z.url("ضيف صورة للعرض").max(500),
   kind: z.enum(OFFER_KINDS),
   /** Only for DISCOUNT; null for FIXED. */
   priceBefore: moneySchema.nullable(),
@@ -33,8 +35,8 @@ export const createOfferSchema = z.object({
   title: offerFields.title,
   kind: offerFields.kind,
   priceAfter: offerFields.priceAfter,
+  imageUrl: offerFields.imageUrl,
   description: offerFields.description.default(null),
-  imageUrl: offerFields.imageUrl.default(null),
   priceBefore: offerFields.priceBefore.default(null),
   startsAt: offerFields.startsAt.optional(),
   endsAt: offerFields.endsAt.default(null),

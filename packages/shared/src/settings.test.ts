@@ -6,6 +6,16 @@ describe("settings", () => {
     expect(SETTINGS[key].schema.safeParse(SETTINGS[key].default).success).toBe(true);
   });
 
+  it("keeps the defaults Ghiath confirmed", () => {
+    expect(SETTINGS.escalationMinutes.default).toEqual({
+      remindStore: 3,
+      alertAdmin: 5,
+      autoCancel: 10,
+    });
+    expect(SETTINGS.autoConfirmHours.default).toBe(2);
+    expect(SETTINGS.openOrderLimits.default).toEqual({ newCustomer: 1, trustedCustomer: 3 });
+  });
+
   it("uses the stored value when it is valid", () => {
     expect(parseSetting("tempBanDays", 14)).toBe(14);
   });
