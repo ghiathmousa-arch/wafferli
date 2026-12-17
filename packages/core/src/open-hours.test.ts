@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getOpenState, type DayHours, isAcceptingOrders, isWithinOpenHours } from "./open-hours";
+import {
+  closingTime,
+  getOpenState,
+  type DayHours,
+  isAcceptingOrders,
+  isWithinOpenHours,
+  nextOpening,
+} from "./open-hours";
 
 // Damascus is UTC+3 all year. 2026-12-13 is a Sunday, so December (13 + n) is weekday n.
 const at = (date: string) => new Date(`2026-12-${date}:00+03:00`);
@@ -132,4 +139,33 @@ it("says why a store is closed", () => {
   const closed = { ...monday, manualClosedAt: noon };
   expect(getOpenState({ ...closed, now: at("2026-12-22T01:00:00") })).toBe("CLOSED_MANUALLY");
   expect(getOpenState({ ...closed, now: at("2026-12-22T11:00:00") })).toBe("OPEN");
+});
+
+describe("closingTime and nextOpening", () => {
+  it("tells when the running shift ends, also after midnight", () => {
+    expect(closingTime(week("11:00", "02:00"), at("14T12:00"))).toBe("02:00");
+    expect(closingTime(week("11:00", "02:00"), at("15T01:00"))).toBe("02:00");
+    expect(closingTime(week("11:00", "02:00"), at("15T03:00"))).toBeNull();
+    expect(closingTime([], at("15T03:00"))).toBeNull();
+  });
+
+  it("has no closing time when the next shift follows at once", () => {
+    const always = week("00:00", "00:00", [2]);
+    expect(closingTime(always, at("13T12:00"))).toBeNull();
+    expect(closingTime(always, at("14T12:00"))).toBe("00:00"); // closed on Tuesday
+  });
+
+  it("finds the next start, today, tomorrow or after the days off", () => {
+    const hours = week("10:00", "23:00", [2, 3]);
+    expect(nextOpening(hours, at("14T08:00"))).toEqual({
+      weekday: 1,
+      opensAt: "10:00",
+      daysAhead: 0,
+    });
+    expect(nextOpening(hours, at("13T12:00"))).toMatchObject({ weekday: 1, daysAhead: 1 });
+    expect(nextOpening(hours, at("14T12:00"))).toMatchObject({ weekday: 4, daysAhead: 3 });
+    expect(nextOpening(week("10:00", "23:00", [0, 1, 2, 3, 4, 5, 6]), at("14T12:00"))).toBeNull();
+    const mondays = week("10:00", "23:00", [0, 2, 3, 4, 5, 6]);
+    expect(nextOpening(mondays, at("14T12:00"))).toMatchObject({ weekday: 1, daysAhead: 7 });
+  });
 });

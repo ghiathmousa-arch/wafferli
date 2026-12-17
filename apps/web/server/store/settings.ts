@@ -54,7 +54,7 @@ export async function createStore(
   });
 }
 
-export async function getStoreSettings(store: CurrentStore) {
+export async function getStoreSettings(store: Omit<CurrentStore, "auth">) {
   const { brand, branch } = store;
   const [category, area, hours, zones] = await Promise.all([
     getPrisma().category.findUniqueOrThrow({

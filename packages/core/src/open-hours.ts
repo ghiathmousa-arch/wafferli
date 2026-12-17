@@ -68,6 +68,40 @@ export function isWithinOpenHours(hours: readonly DayHours[], now: Date): boolea
   return findShiftDay(hours, now) !== null;
 }
 
+/** Minutes since 1970-01-01 00:00 on a clock in Damascus. */
+const opensOn = (day: number, entry: DayHours) => day * DAY_MINUTES + parseTime(entry.opensAt);
+const worksOn = (hours: readonly DayHours[], day: number) =>
+  hours.filter((entry) => !entry.isClosed && entry.weekday === weekdayOf(day));
+
+/**
+ * When the shift that runs now ends, as "HH:mm". Null when the store is closed
+ * now, and when the next shift starts at that very minute (open day and night).
+ */
+export function closingTime(hours: readonly DayHours[], now: Date): string | null {
+  const shiftDay = findShiftDay(hours, now);
+  const shift = shiftDay === null ? undefined : worksOn(hours, shiftDay)[0];
+  if (shiftDay === null || !shift) return null;
+  const closes = parseTime(shift.closesAt);
+  const nextDay = closes <= parseTime(shift.opensAt) ? shiftDay + 1 : shiftDay;
+  const goesOn = worksOn(hours, nextDay).some(({ opensAt }) => parseTime(opensAt) === closes);
+  return goesOn && nextDay !== shiftDay ? null : shift.closesAt;
+}
+
+/** The first shift that starts after now, within a week. `daysAhead` is 0 for today. */
+export function nextOpening(
+  hours: readonly DayHours[],
+  now: Date,
+): { weekday: number; opensAt: string; daysAhead: number } | null {
+  const { day, minutes } = toDamascus(now);
+  for (let daysAhead = 0; daysAhead <= 7; daysAhead++) {
+    const next = worksOn(hours, day + daysAhead)
+      .filter((entry) => opensOn(day + daysAhead, entry) > day * DAY_MINUTES + minutes)
+      .sort((a, b) => parseTime(a.opensAt) - parseTime(b.opensAt))[0];
+    if (next) return { weekday: next.weekday, opensAt: next.opensAt, daysAhead };
+  }
+  return null;
+}
+
 /** Why a store takes orders or not. Only OPEN takes orders. */
 export type OpenState = "OPEN" | "CLOSED_MANUALLY" | "OUTSIDE_HOURS" | "STORE_INACTIVE";
 

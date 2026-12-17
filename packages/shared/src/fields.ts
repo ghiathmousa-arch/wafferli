@@ -11,7 +11,9 @@ export function toAsciiDigits(text: string): string {
 export function normalizePhone(input: string): string {
   return toAsciiDigits(input)
     .replace(/[\s\-().\u200e\u200f\u202a-\u202e]/g, "")
-    .replace(/^(?:\+|00)963(?:0)?/, "0");
+    .replace(/^(?:\+|00)963(?:0)?/, "0")
+    // Typed after a "+963" that the field shows itself.
+    .replace(/^(?=9\d{8}$)/, "0");
 }
 
 export const phoneSchema = z

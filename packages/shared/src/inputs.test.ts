@@ -12,13 +12,14 @@ describe("phone", () => {
     "00963933123456",
     "+963 0933 123 456",
     "0933-123-456",
+    "933 123 456",
     "٠٩٣٣١٢٣٤٥٦",
     "۰۹۳۳۱۲۳۴۵۶",
   ])("%s becomes 0933123456", (input) => {
     expect(normalizePhone(input)).toBe("0933123456");
   });
 
-  it.each(["", "933123456", "0111234567", "09331234567", "093312345", "09abcdefgh"])(
+  it.each(["", "833123456", "0111234567", "09331234567", "093312345", "09abcdefgh"])(
     "refuses %j",
     (input) => {
       expect(phoneSchema.safeParse(input).success).toBe(false);
