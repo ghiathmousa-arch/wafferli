@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تفاصيل العرض</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #FFFFFF; position: relative; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div style="position: relative; height: 320px; background: #EDE7F8">
+<img src="/_blob/6d03b6a12ed712770164afe7e92971ad" alt="وجبة برغر كلاسيك" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<a href="{{ backHref }}" aria-label="رجوع" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(31, 18, 53, 0.12); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+<a href="#" aria-label="مشاركة" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(31, 18, 53, 0.12); text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></a>
+<span dir="ltr" style="position: absolute; bottom: 40px; right: 16px; height: 36px; padding: 0 14px; border-radius: 999px; background: #F7931E; color: #1F1235; display: inline-flex; align-items: center; font-size: 17px; font-weight: 800">-27%</span>
+</div>
+<div style="position: relative; margin-top: -24px; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 999px; background: #FFF1DF; color: #9A4F00; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>العرض بيخلص بعد 5 ساعات و12 دقيقة</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 22px; line-height: 34px; font-weight: 800">وجبة برغر كلاسيك مع بطاطا ومشروب</h1>
+<p style="margin: 0; font-size: 15px; line-height: 26px; color: #6B6480">برغر لحم مشوي على الفحم مع جبنة شيدر وخس وبندورة، مع بطاطا مقلية ومشروب غازي.</p>
+</div>
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 30px; line-height: 42px; font-weight: 800">400 ل.س</span>
+<span style="font-size: 16px; font-weight: 500; color: #6B6480; text-decoration: line-through">550 ل.س</span>
+<span style="height: 28px; padding: 0 10px; border-radius: 999px; background: #DCFCE7; color: #166534; display: inline-flex; align-items: center; font-size: 13px; font-weight: 800; align-self: center">وفّرت 150 ل.س</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: #F6F3FC">
+<a href="{{ shopHref }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #1F1235"><dc-import name="ShopAvatar" size="{{ s48 }}" open="{{ isOpen }}" initial="ب" image="/_blob/6d03b6a12ed712770164afe7e92971ad" hint-size="48px,48px"></dc-import>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 24px; font-weight: 800">برغر هاوس</span><span style="font-size: 13px; line-height: 20px; color: #6B6480; font-weight: 600"><span style="color: {{ stColor }}; font-weight: 700">{{ stText }}</span> · المالكي</span></div></a>
+<button type="button" aria-pressed="{{ fSel }}" onClick="{{ follow }}" style="flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: {{ fBg }}; color: {{ fFg }}"><sc-if value="{{ following }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>متابَع</sc-if><sc-if value="{{ notFollowing }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>تابع</sc-if></button>
+</div>
+<div style="height: 1px; background: #E6E0F2"></div>
+<div role="radiogroup" aria-label="الحجم"><fieldset style="margin: 0; padding: 0; border: 0; opacity: {{ optOp }}; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; width: 100%; margin-bottom: 8px"><span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 18px; line-height: 28px; font-weight: 800">الحجم</span><span style="height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; background: #EDE7F8; color: #3B0F7A">إجباري</span></span><span style="display: block; font-size: 13px; line-height: 20px; color: #6B6480; font-weight: 600">اختار واحد</span></legend>
+<button type="button" role="radio" aria-checked="{{ sz0Sel }}" disabled="{{ isClosed }}" onClick="{{ sz0Pick }}" style="width: 100%; height: 56px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: {{ rowFg }}; cursor: {{ rowCursor }}; text-align: right; border: 1.5px solid {{ sz0Bd }}; background: {{ sz0Bg }}"><span style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: {{ sz0Ring }} solid {{ sz0RingC }}; background: #FFFFFF"></span><span style="flex: 1">عادي</span></button><button type="button" role="radio" aria-checked="{{ sz1Sel }}" disabled="{{ isClosed }}" onClick="{{ sz1Pick }}" style="width: 100%; height: 56px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: {{ rowFg }}; cursor: {{ rowCursor }}; text-align: right; border: 1.5px solid {{ sz1Bd }}; background: {{ sz1Bg }}"><span style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: {{ sz1Ring }} solid {{ sz1RingC }}; background: #FFFFFF"></span><span style="flex: 1">دبل</span><span style="color: #6B6480; font-weight: 600; font-size: 14px">+120 ل.س</span></button>
+</fieldset></div>
+<fieldset style="margin: 0; padding: 0; border: 0; opacity: {{ optOp }}; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; width: 100%; margin-bottom: 8px"><span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 18px; line-height: 28px; font-weight: 800">إضافات</span><span style="height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; background: #F6F3FC; color: #6B6480">اختياري</span></span><span style="display: block; font-size: 13px; line-height: 20px; color: #6B6480; font-weight: 600">اختار قد ما بدك</span></legend>
+<button type="button" role="checkbox" aria-checked="{{ ex0Sel }}" disabled="{{ isClosed }}" onClick="{{ ex0Pick }}" style="width: 100%; height: 56px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: {{ rowFg }}; cursor: {{ rowCursor }}; text-align: right; border: 1.5px solid {{ ex0Bd }}; background: {{ ex0Bg }}"><span style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 2px solid {{ ex0RingC }}; background: {{ ex0Box }}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="flex: 1">جبنة إضافية</span><span style="color: #6B6480; font-weight: 600; font-size: 14px">+40 ل.س</span></button><button type="button" role="checkbox" aria-checked="{{ ex1Sel }}" disabled="{{ isClosed }}" onClick="{{ ex1Pick }}" style="width: 100%; height: 56px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: {{ rowFg }}; cursor: {{ rowCursor }}; text-align: right; border: 1.5px solid {{ ex1Bd }}; background: {{ ex1Bg }}"><span style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 2px solid {{ ex1RingC }}; background: {{ ex1Box }}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="flex: 1">بطاطا كبيرة</span><span style="color: #6B6480; font-weight: 600; font-size: 14px">+60 ل.س</span></button><button type="button" role="checkbox" aria-checked="{{ ex2Sel }}" disabled="{{ isClosed }}" onClick="{{ ex2Pick }}" style="width: 100%; height: 56px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: {{ rowFg }}; cursor: {{ rowCursor }}; text-align: right; border: 1.5px solid {{ ex2Bd }}; background: {{ ex2Bg }}"><span style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 2px solid {{ ex2RingC }}; background: {{ ex2Box }}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="flex: 1">صوص حار</span><span style="color: #6B6480; font-weight: 600; font-size: 14px">+15 ل.س</span></button>
+</fieldset>
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 14px; background: #FEE4E2; color: #B42318; font-size: 13px; line-height: 21px; font-weight: 700">الخيارات والطلب بيتفعّلوا لما يفتح المحل الساعة 10.</p></sc-if>
+<p style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 22px; color: #6B6480"><span style="flex: none; margin-top: 2px; display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span><strong style="color: #1F1235">سياسة المحل:</strong> استبدال خلال ساعة إذا في غلط بالطلب، وما في إرجاع للأكل.</span></p>
+</div>
+<div style="position: sticky; bottom: 0; z-index: 5"><dc-import name="CartBar" count="{{ n2 }}" total="550" hint-size="390px,68px"></dc-import>
+<div style="background: #FFFFFF; padding: 12px 16px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 -8px 24px rgba(59, 15, 122, 0.10)">
+<sc-if value="{{ isClosed }}" hint-placeholder-val="{{ false }}"><button type="button" disabled style="flex: 1; height: 52px; border: 0; border-radius: 16px; background: #E9E5F1; color: #6B6480; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 16px; font-weight: 800; cursor: not-allowed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>المحل مغلق، بيفتح الساعة 10</button></sc-if>
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; background: #F6F3FC">
+<button type="button" aria-label="زيد" onClick="{{ inc }}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #FFFFFF; color: #5B21B6; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<span aria-live="polite" style="min-width: 24px; text-align: center; font-size: 18px; font-weight: 800">{{ qty }}</span>
+<button type="button" aria-label="نقّص" onClick="{{ dec }}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #FFFFFF; color: {{ decFg }}; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+</div>
+<a href="#" style="flex: 1; height: 52px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 800; text-decoration: none; white-space: nowrap">أضف للسلة<span style="font-weight: 700; color: #EDE7F8">· {{ total }} ل.س</span></a>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"closed": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 1290}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const size = s.size === undefined ? 0 : s.size;
+const ex = s.ex || [false, false, false];
+const qty = s.qty || 1;
+const exPrices = [40, 60, 15];
+let unit = 400 + (size === 1 ? 120 : 0);
+ex.forEach((on, i) => { if (on) unit += exPrices[i]; });
+const following = !!s.follow;
+const closed = !!this.props.closed;
+const v = { yes: true, n2: 2, s48: 48, isOpen: !closed, isClosed: closed, stText: closed ? 'مغلق، بيفتح الساعة 10' : 'مفتوح', stColor: closed ? '#B42318' : '#166534', backHref: closed ? 'ShopClosed.dc.html' : 'Home.dc.html', shopHref: closed ? 'ShopClosed.dc.html' : 'Shop.dc.html', optOp: closed ? 0.5 : 1, rowFg: closed ? '#6B6480' : '#1F1235', rowCursor: closed ? 'not-allowed' : 'pointer', qty: qty, total: (unit * qty).toLocaleString('en-US'),
+inc: () => this.setState({ qty: Math.min(qty + 1, 20) }), dec: () => this.setState({ qty: Math.max(qty - 1, 1) }),
+decFg: qty > 1 ? '#5B21B6' : '#8F85AD',
+following: following, notFollowing: !following, fSel: following ? 'true' : 'false',
+follow: () => this.setState({ follow: !following }),
+fBg: following ? '#5B21B6' : '#EDE7F8', fFg: following ? '#FFFFFF' : '#3B0F7A' };
+[0, 1].forEach((i) => { const on = size === i; const k = 'sz' + i;
+v[k + 'Sel'] = on ? 'true' : 'false'; v[k + 'Pick'] = () => { if (!closed) this.setState({ size: i }); };
+v[k + 'Bd'] = on ? '#5B21B6' : '#E6E0F2'; v[k + 'Bg'] = on ? '#F6F3FC' : '#FFFFFF';
+v[k + 'Ring'] = on ? '7px' : '2px'; v[k + 'RingC'] = on ? '#5B21B6' : '#8F85AD'; });
+[0, 1, 2].forEach((i) => { const on = !!ex[i]; const k = 'ex' + i;
+v[k + 'Sel'] = on ? 'true' : 'false';
+v[k + 'Pick'] = () => { if (closed) return; const n = ex.slice(); n[i] = !n[i]; this.setState({ ex: n }); };
+v[k + 'Bd'] = on ? '#5B21B6' : '#E6E0F2'; v[k + 'Bg'] = on ? '#F6F3FC' : '#FFFFFF';
+v[k + 'RingC'] = on ? '#5B21B6' : '#8F85AD'; v[k + 'Box'] = on ? '#5B21B6' : '#FFFFFF'; });
+return v;
+}
+}
+</script>
+</body>
+</html>

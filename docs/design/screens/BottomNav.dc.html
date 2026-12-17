@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شريط التنقل السفلي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="التنقل الرئيسي" style="width: 100%; height: 72px; box-sizing: border-box; padding: 6px 8px 8px; background: #FFFFFF; border-top: 1px solid #E6E0F2; display: flex; align-items: center; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<a href="Home.dc.html" aria-current="{{ homeCur }}" style="flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{ homeFg }}">
+<span style="width: 56px; height: 30px; border-radius: 999px; background: {{ homeBg }}; color: {{ homeIcon }}; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: {{ homeW }}">الرئيسية</span>
+</a>
+<a href="Shops.dc.html" aria-current="{{ shopsCur }}" style="flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{ shopsFg }}">
+<span style="width: 56px; height: 30px; border-radius: 999px; background: {{ shopsBg }}; color: {{ shopsIcon }}; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-5h4v5"/></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: {{ shopsW }}">المحلات</span>
+</a>
+<a href="Orders.dc.html" aria-current="{{ ordersCur }}" style="flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{ ordersFg }}">
+<span style="width: 56px; height: 30px; border-radius: 999px; background: {{ ordersBg }}; color: {{ ordersIcon }}; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: {{ ordersW }}">طلباتي</span>
+</a>
+<a href="Account.dc.html" aria-current="{{ accountCur }}" style="flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{ accountFg }}">
+<span style="width: 56px; height: 30px; border-radius: 999px; background: {{ accountBg }}; color: {{ accountIcon }}; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: {{ accountW }}">حسابي</span>
+</a>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active": {"editor": "enum", "options": ["home", "shops", "orders", "account"], "default": "home"}, "$preview": {"width": 390, "height": 72}}'>
+class Component extends DCLogic {
+renderVals() {
+const active = this.props.active ?? 'home';
+const v = {};
+['home', 'shops', 'orders', 'account'].forEach((k) => {
+const on = k === active;
+v[k + 'Cur'] = on ? 'page' : 'false';
+v[k + 'Fg'] = on ? '#3B0F7A' : '#6B6480';
+v[k + 'Icon'] = on ? '#5B21B6' : '#6B6480';
+v[k + 'Bg'] = on ? '#EDE7F8' : 'transparent';
+v[k + 'W'] = on ? 800 : 600;
+});
+return v;
+}
+}
+</script>
+</body>
+</html>

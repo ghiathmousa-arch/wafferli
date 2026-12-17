@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المحلات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}::-webkit-scrollbar{display:none}</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #F6F3FC; display: flex; flex-direction: column; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div style="background: #FFFFFF; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #E6E0F2">
+<h1 style="margin: 0; font-size: 26px; line-height: 40px; font-weight: 800">المحلات</h1>
+<label style="height: 52px; border-radius: 16px; background: #F6F3FC; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #6B6480"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="ابحث عن محل" aria-label="ابحث عن محل" value="" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 16px; color: #1F1235"></label>
+</div>
+<div style="padding: 14px 0 0; display: flex; flex-direction: column; gap: 18px">
+<div role="group" aria-label="فلاتر" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px"><button type="button" style="flex: none; height: 44px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1.5px solid transparent; background: #FFFFFF; color: #1F1235">التصنيف<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" aria-pressed="{{ openNowOn }}" onClick="{{ openNowT }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1.5px solid {{ openNowBd }}; background: {{ openNowBg }}; color: {{ openNowFg }}"><sc-if value="{{ openNow }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></sc-if>مفتوح هلأ</button><button type="button" aria-pressed="{{ mineOn }}" onClick="{{ mineT }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1.5px solid {{ mineBd }}; background: {{ mineBg }}; color: {{ mineFg }}"><sc-if value="{{ mine }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></sc-if>بيوصّل لمنطقتي</button></div>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; padding: 0 16px; font-size: 18px; line-height: 28px; font-weight: 800">المحلات يلي بتتابعها</h2>
+<div style="display: flex; gap: 14px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none"><sc-for list="{{ followed }}" as="s" hint-placeholder-count="3"><a href="{{ s.href }}" style="flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-decoration: none; color: #1F1235"><dc-import name="ShopAvatar" size="{{ s64 }}" open="{{ s.open }}" initial="{{ s.ini }}" tint="{{ s.tint }}" image="{{ s.img }}" hint-size="64px,64px"></dc-import><span style="font-size: 13px; line-height: 18px; font-weight: 700">{{ s.n }}</span></a></sc-for></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px 20px">
+<h2 style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 800">كل المحلات <span style="font-size: 14px; color: #6B6480; font-weight: 600">({{ count }})</span></h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ list }}" as="s" hint-placeholder-count="5"><li style="background: #FFFFFF; border-radius: 20px; padding: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 4px rgba(59, 15, 122, 0.04), 0 8px 24px rgba(59, 15, 122, 0.06)">
+<a href="{{ s.href }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #1F1235">
+<dc-import name="ShopAvatar" size="{{ s56 }}" open="{{ s.open }}" initial="{{ s.ini }}" tint="{{ s.tint }}" image="{{ s.img }}" hint-size="56px,56px"></dc-import>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; line-height: 24px; font-weight: 800">{{ s.n }}</span>
+<span style="font-size: 13px; line-height: 20px; color: #4F4866; font-weight: 600">{{ s.cat }} · {{ s.a }}</span>
+<span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; line-height: 18px; font-weight: 700"><span style="color: {{ s.stc }}">{{ s.st }}</span><span style="color: #6B6480">·</span><span style="color: #3B0F7A">{{ s.cl }}</span></span>
+</span>
+</a>
+<button type="button" aria-pressed="{{ s.fSel }}" onClick="{{ s.toggle }}" style="flex: none; height: 44px; min-width: 76px; padding: 0 12px; border: 0; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{ s.fBg }}; color: {{ s.fFg }}">{{ s.fLabel }}</button>
+</li></sc-for></ul>
+</section>
+</div>
+<div style="position: sticky; bottom: 0; z-index: 5; margin-top: auto"><dc-import name="CartBar" count="{{ n2 }}" total="550" hint-size="390px,68px"></dc-import><div style="box-shadow: 0 -6px 20px rgba(59, 15, 122, 0.08)"><dc-import name="BottomNav" active="shops" hint-size="390px,72px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 1400}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const fol = s.fol || {"برغر هاوس": true, "بيتزا الشام": false, "عطور الياسمين": true, "سبورت لاين": false, "قهوة وبس": true, "ماركت الحي": false, "ستايل الشام": false};
+const openNow = !!s.openNow; const mine = !!s.mine;
+const all = [{"n": "برغر هاوس", "cat": "مطاعم", "a": "المالكي", "open": true, "ini": "ب", "tint": "#EDE7F8", "img": "/_blob/6d03b6a12ed712770164afe7e92971ad", "c": 4, "f": true, "href": "Shop.dc.html", "st": "مفتوح", "stc": "#166534", "cl": "4 عروض فعّالة"}, {"n": "بيتزا الشام", "cat": "مطاعم", "a": "المزة", "open": false, "ini": "ب", "tint": "#FFF1DF", "img": "/_blob/04ef8fbdf1b98a963914e227dcabcea2", "c": 2, "f": false, "href": "ShopClosed.dc.html", "st": "مغلق", "stc": "#B42318", "cl": "عرضين فعّالين"}, {"n": "عطور الياسمين", "cat": "عطور", "a": "الشعلان", "open": true, "ini": "ع", "tint": "#FFF1DF", "img": "/_blob/9f5373b92b103c3bdf84a75e03ea3141", "c": 6, "f": true, "href": "Shop.dc.html", "st": "مفتوح", "stc": "#166534", "cl": "6 عروض فعّالة"}, {"n": "سبورت لاين", "cat": "أحذية", "a": "الحمرا", "open": true, "ini": "س", "tint": "#DCFCE7", "img": "/_blob/908aca394fb86f89184dc554b4586a62", "c": 3, "f": false, "href": "Shop.dc.html", "st": "مفتوح", "stc": "#166534", "cl": "3 عروض فعّالة"}, {"n": "قهوة وبس", "cat": "مقاهي", "a": "كفرسوسة", "open": false, "ini": "ق", "tint": "#EDE7F8", "img": "/_blob/8a0b43be3d01ddec59f61c676c376f7c", "c": 1, "f": true, "href": "ShopClosed.dc.html", "st": "مغلق", "stc": "#B42318", "cl": "عرض واحد فعّال"}, {"n": "ماركت الحي", "cat": "سوبرماركت", "a": "المزة", "open": true, "ini": "م", "tint": "#DCFCE7", "img": "/_blob/b6a7abbe023653e9cbdd323d760e111a", "c": 8, "f": false, "href": "Shop.dc.html", "st": "مفتوح", "stc": "#166534", "cl": "8 عروض فعّالة"}, {"n": "ستايل الشام", "cat": "ألبسة", "a": "باب توما", "open": true, "ini": "س", "tint": "#E4EEF3", "img": "/_blob/b59156f80b6657580e20ec0e4995b8a5", "c": 5, "f": false, "href": "Shop.dc.html", "st": "مفتوح", "stc": "#166534", "cl": "5 عروض فعّالة"}];
+const v = { n0: 0, n1: 1, n2: 2, n3: 3, yes: true, no: false, s56: 56, s64: 64, openNow: openNow, mine: mine };
+v.followed = all.filter((x) => fol[x.n]);
+v.list = all.filter((x) => (!openNow || x.open) && (!mine || x.a !== 'الحمرا')).map((x) => { const f = !!fol[x.n]; return Object.assign({}, x, {
+fSel: f ? 'true' : 'false', fLabel: f ? 'متابَع' : 'تابع', fBg: f ? '#EDE7F8' : '#5B21B6', fFg: f ? '#3B0F7A' : '#FFFFFF',
+toggle: () => { const n = Object.assign({}, fol); n[x.n] = !f; this.setState({ fol: n }); } }); });
+v.count = v.list.length;
+[['openNow', openNow], ['mine', mine]].forEach(([k, on]) => {
+v[k + 'On'] = on ? 'true' : 'false'; v[k + 'T'] = () => this.setState({ [k]: !on });
+v[k + 'Bd'] = on ? '#5B21B6' : 'transparent'; v[k + 'Bg'] = on ? '#EDE7F8' : '#FFFFFF'; v[k + 'Fg'] = on ? '#3B0F7A' : '#1F1235'; });
+return v;
+}
+}
+</script>
+</body>
+</html>

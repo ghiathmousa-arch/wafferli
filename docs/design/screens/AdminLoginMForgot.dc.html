@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دخول الإدارة · نسيت كلمة السر</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1E0A45; display: flex; align-items: center; justify-content: center; padding: 0 16px; box-sizing: border-box; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1.4px); background-size: 22px 22px"></div>
+<div aria-hidden="true" style="position: absolute; width: 460px; height: 460px; border-radius: 50%; background: #5B21B6; opacity: 0.5; filter: blur(90px); top: -160px; right: -140px"></div>
+<div aria-hidden="true" style="position: absolute; width: 360px; height: 360px; border-radius: 50%; background: #3B0F7A; opacity: 0.9; filter: blur(120px); bottom: -180px; left: -160px"></div>
+<div aria-hidden="true" style="position: absolute; width: 220px; height: 220px; border-radius: 50%; background: #F7931E; opacity: 0.14; filter: blur(80px); bottom: 120px; right: -60px"></div>
+<div style="position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px">
+<div style="position: relative; width: 168px; height: 168px; display: flex; align-items: center; justify-content: center">
+<span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08)"></span><span aria-hidden="true" style="position: absolute; inset: 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12)"></span>
+<img src="/_blob/eb6cb914ca9b4c0251d778eb4c0ff771" alt="وفرلي" style="width: 88px; height: 88px; border-radius: 22px; display: block; box-shadow: 0 0 0 6px rgba(255,255,255,0.06), 0 24px 50px rgba(0,0,0,0.45)"></div>
+<section aria-labelledby="al-t" style="width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 28px; padding: 24px 20px; box-shadow: 0 40px 90px rgba(10, 2, 30, 0.55); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="height: 26px; padding: 0 10px; border-radius: 999px; background: #EDE7F8; color: #3B0F7A; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>للمسؤولين بس</span>
+<h1 id="al-t" style="margin: 0; font-size: 24px; line-height: 38px; font-weight: 800">لوحة إدارة وفرلي</h1></div>
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><div role="alert" style="border-radius: 16px; background: #FEE4E2; color: #B42318; padding: 14px; display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #B42318; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; line-height: 24px; font-weight: 800">انقفل الحساب مؤقتاً بعد 3 محاولات، جرّب بعد 15 دقيقة</strong><span style="font-size: 13px; font-weight: 700">بينفتح بعد <span style="font-variant-numeric: tabular-nums"><span dir="ltr" style="unicode-bidi: isolate">{{ mmss }}</span></span></span></div></div></sc-if>
+<form onSubmit="{{ submit }}" style="display: flex; flex-direction: column; gap: 14px; margin: 0">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 800; color: {{ lblC }}">اسم المستخدم</span><span style="height: 52px; box-sizing: border-box; border-radius: 14px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; border: 1.5px solid {{ uBd }}; background: {{ fBg }}; color: #4F4866"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input value="{{ user }}" onChange="{{ onUser }}" aria-disabled="{{ dis }}" autocomplete="username" placeholder="مثلاً: ahmad" dir="ltr" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 16px; color: #1F1235; text-align: right; color: {{ fC }}"></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 800; color: {{ lblC }}">كلمة السر</span><span style="height: 52px; box-sizing: border-box; border-radius: 14px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; border: 1.5px solid {{ pBd }}; background: {{ fBg }}; color: #4F4866"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="{{ pwType }}" value="{{ pw }}" onChange="{{ onPw }}" aria-disabled="{{ dis }}" autocomplete="current-password" placeholder="••••••••" dir="ltr" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 16px; color: #1F1235; text-align: right; color: {{ fC }}">
+<button type="button" onClick="{{ toggleEye }}" aria-label="{{ eyeLabel }}" aria-pressed="{{ eyeOn }}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #4F4866; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><sc-if value="{{ showPw }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.6 3.3"/><path d="M6.6 6.6A17 17 0 0 0 2.5 12S6 18 12 18a9.6 9.6 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></sc-if><sc-if value="{{ hidePw }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if></button></span></label>
+<sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: -4px 0 0; padding: 10px 12px; border-radius: 12px; background: #FEE4E2; color: #B42318; display: flex; gap: 8px; align-items: center; font-size: 13px; line-height: 20px; font-weight: 800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>{{ errText }}</p></sc-if>
+<div style="position: relative; display: flex"><button type="button" onClick="{{ toggleTip }}" aria-expanded="{{ tipExp }}" aria-describedby="tip" style="min-height: 36px; padding: 0; border: 0; background: transparent; color: #5B21B6; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">نسيت كلمة السر؟</button>
+<sc-if value="{{ tip }}" hint-placeholder-val="{{ false }}"><div id="tip" role="tooltip" style="position: absolute; top: 42px; right: 0; z-index: 3; width: 260px; padding: 10px 12px; border-radius: 12px; background: #1F1235; color: #FFFFFF; font-size: 13px; line-height: 20px; font-weight: 700; box-shadow: 0 12px 28px rgba(31,18,53,0.3)"><span aria-hidden="true" style="position: absolute; top: -6px; right: 22px; width: 12px; height: 12px; background: #1F1235; transform: rotate(45deg)"></span>تواصل مع المسؤول التقني لإعادة تعيينها</div></sc-if></div>
+<button type="submit" aria-disabled="{{ dis }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #5B21B6; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; border: 0; font-family: inherit; cursor: pointer; width: 100%; background: {{ btnBg }}; color: {{ btnFg }}"><sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">دخول</sc-if><sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">عم نتحقق…</sc-if></button>
+</form></section>
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #CFC6E6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>كل محاولات الدخول بتنسجل</p>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["normal", "error", "locked"], "default": "normal"}, "tip": {"editor": "boolean", "default": true}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props, s = this.state || {};
+const preset = { normal: 0, error: 1, locked: 3 }[p.state || 'normal'] || 0;
+const tries = s.tries !== undefined ? s.tries : preset;
+const locked = tries >= 3;
+const err = !locked && tries > 0;
+const left = 3 - tries;
+const el = Math.max(0, Math.floor(((s.now || 0) - (this.t0 || 0)) / 1000));
+const rem = Math.max(0, 900 - el);
+const showPw = !!s.eye;
+const tip = s.tip !== undefined ? s.tip : (p.tip ?? false);
+return { locked, err, errText: 'كلمة السر غلط. ' + (left === 2 ? 'باقيلك محاولتين' : 'باقيلك محاولة وحدة'),
+user: s.user !== undefined ? s.user : (preset ? 'ahmad' : ''), pw: s.pw !== undefined ? s.pw : (preset ? '••••••••' : ''),
+onUser: (e) => this.setState({ user: e.target.value }), onPw: (e) => this.setState({ pw: e.target.value }),
+pwType: showPw ? 'text' : 'password', showPw, hidePw: !showPw, eyeOn: showPw ? 'true' : 'false', eyeLabel: showPw ? 'خبّي كلمة السر' : 'أظهر كلمة السر', toggleEye: () => this.setState({ eye: !showPw }),
+tip, tipExp: tip ? 'true' : 'false', toggleTip: () => this.setState({ tip: !tip }),
+dis: locked ? 'true' : 'false', fBg: locked ? '#F6F3FC' : '#FFFFFF', fC: locked ? '#6B6480' : '#1F1235', lblC: locked ? '#6B6480' : '#1F1235',
+uBd: locked ? '#E6E0F2' : '#8F85AD', pBd: locked ? '#E6E0F2' : (err ? '#B42318' : '#8F85AD'),
+btnBg: locked ? '#E9E5F1' : '#5B21B6', btnFg: locked ? '#6B6480' : '#FFFFFF', idle: !s.busy, busy: !!s.busy,
+mmss: Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0'),
+submit: (e) => { e.preventDefault(); if (locked || s.busy) return; this.setState({ busy: true }); setTimeout(() => { const t = tries + 1; this.setState({ busy: false, tries: t, pw: '' }); if (t >= 3) { this.t0 = Date.now(); this.setState({ now: this.t0 }); } }, 900); } };
+}
+componentDidMount() {
+this.t0 = Date.now(); this.setState({ now: this.t0 });
+this.iv = setInterval(() => this.setState({ now: Date.now() }), 1000);
+}
+componentWillUnmount() {
+clearInterval(this.iv);
+}
+}
+</script>
+</body>
+</html>

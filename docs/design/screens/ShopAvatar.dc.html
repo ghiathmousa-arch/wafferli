@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صورة المحل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="img" aria-label="{{ label }}" style="position: relative; width: {{ px }}; height: {{ px }}; flex: none; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div style="width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: {{ tint }}; color: #3B0F7A; display: flex; align-items: center; justify-content: center; font-size: {{ fs }}; font-weight: 800; box-shadow: inset 0 0 0 1px rgba(59, 15, 122, 0.08)">
+<sc-if value="{{ hasImage }}" hint-placeholder-val="{{ false }}"><img src="{{ image }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
+<sc-if value="{{ noImage }}" hint-placeholder-val="{{ true }}">{{ initial }}</sc-if>
+</div>
+<span style="position: absolute; left: {{ dotOff }}; bottom: {{ dotOff }}; width: {{ dot }}; height: {{ dot }}; box-sizing: border-box; border-radius: 50%; background: {{ dotColor }}; border: {{ ring }} solid #FFFFFF"></span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size": {"editor": "enum", "options": [40, 56, 72], "default": 72}, "open": {"editor": "boolean", "default": true}, "initial": {"editor": "text", "default": "ب"}, "image": {"editor": null, "default": ""}, "tint": {"editor": "color", "options": ["#EDE7F8", "#FFF1DF", "#DCFCE7"], "default": "#EDE7F8"}, "$preview": {"width": 72, "height": 72}}'>
+class Component extends DCLogic {
+renderVals() {
+const size = this.props.size ?? 72;
+const open = this.props.open ?? true;
+const image = this.props.image ?? '';
+const dot = Math.max(12, Math.round(size * 0.26));
+return { px: size + 'px', fs: Math.round(size * 0.42) + 'px', tint: this.props.tint ?? '#EDE7F8', initial: this.props.initial ?? 'ب',
+image: image, hasImage: !!image, noImage: !image, dot: dot + 'px', dotOff: Math.round(size * 0.02) + 'px', ring: (size >= 56 ? 3 : 2) + 'px',
+dotColor: open ? '#15803D' : '#B42318', label: open ? 'مفتوح' : 'مغلق' };
+}
+}
+</script>
+</body>
+</html>

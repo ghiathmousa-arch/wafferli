@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة المحل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; background: #F6F3FC; position: relative; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235">
+<div style="position: relative; height: 180px; background: #EDE7F8">
+<img src="/_blob/6d03b6a12ed712770164afe7e92971ad" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<a href="Home.dc.html" aria-label="رجوع" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(31, 18, 53, 0.12); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+<a href="#" aria-label="مشاركة" style="position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; color: #1F1235; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(31, 18, 53, 0.12); text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></a>
+</div>
+<div style="background: #FFFFFF; padding: 0 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="margin-top: -44px; align-self: flex-start; padding: 4px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 8px 24px rgba(59, 15, 122, 0.12)"><dc-import name="ShopAvatar" size="{{ s88 }}" open="{{ isOpen }}" initial="ب" image="/_blob/6d03b6a12ed712770164afe7e92971ad" hint-size="88px,88px"></dc-import></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; line-height: 36px; font-weight: 800">برغر هاوس</h1>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; line-height: 22px; color: #6B6480; font-weight: 600">
+<span style="height: 28px; padding: 0 10px; border-radius: 999px; background: {{ stBg }}; color: {{ stFg }}; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ stDot }}"></span>{{ stText }}</span>
+<span>المالكي، شارع الجلاء</span>
+<sc-if value="{{ showRating }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 4px; color: #1F1235"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="#9A4F00"/></svg><strong style="font-weight: 800">4.6</strong><span style="color: #6B6480">({{ ratings }} تقييم)</span></span></sc-if>
+</div>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" aria-pressed="{{ fSel }}" onClick="{{ follow }}" style="flex: 1; height: 48px; border: 0; border-radius: 16px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: {{ fBg }}; color: {{ fFg }}"><sc-if value="{{ following }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>متابَع</sc-if><sc-if value="{{ notFollowing }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>تابع</sc-if></button>
+<a href="#" style="flex: 1; height: 48px; border-radius: 16px; background: #EDE7F8; color: #3B0F7A; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصل</a>
+</div>
+</div>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<section aria-label="برنامج الولاء" style="background: #5B21B6; color: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden">
+<span aria-hidden="true" style="position: absolute; width: 120px; height: 120px; border-radius: 50%; background: #3B0F7A; left: -40px; top: -50px"></span>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; line-height: 20px; font-weight: 700; color: #EDE7F8">مكافأة الطلب التالت</span>
+<h2 style="margin: 0; font-size: 18px; line-height: 28px; font-weight: 800">باقي طلب واحد على خصم <span dir="ltr">20%</span></h2>
+</div>
+<div role="img" aria-label="طلبين من تلاتة" style="position: relative; display: flex; align-items: center; gap: 8px"><span style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: #5B21B6; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #FFFFFF"></span><span style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: #5B21B6; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span style="flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.45)"></span><span style="width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 2px dashed #FFFFFF; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800" dir="ltr">20%</span></div>
+<p style="position: relative; margin: 0; font-size: 13px; line-height: 21px; color: #EDE7F8">الخصم لحد 150 ل.س، وبينطبق لحاله على الفاتورة. بتنحسب الطلبات اللي استلمتها بس.</p>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 800"><span style="color: #5B21B6; display: inline-flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 10h4l4 3.5V16h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span>مناطق التوصيل</h2>
+<sc-if value="{{ byAreas }}" hint-placeholder-val="{{ true }}"><ul style="list-style: none; margin: 4px 0 0; padding: 0"><li style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #E6E0F2; font-size: 14px; line-height: 22px"><span style="font-weight: 600">المالكي</span><span style="font-weight: 800">15 ل.س</span></li><li style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #E6E0F2; font-size: 14px; line-height: 22px"><span style="font-weight: 600">أبو رمانة</span><span style="font-weight: 800">20 ل.س</span></li><li style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #E6E0F2; font-size: 14px; line-height: 22px"><span style="font-weight: 600">المزة</span><span style="font-weight: 800">25 ل.س</span></li><li style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #E6E0F2; font-size: 14px; line-height: 22px"><span style="font-weight: 600">كفرسوسة</span><span style="font-weight: 800">30 ل.س</span></li></ul></sc-if>
+<sc-if value="{{ allCity }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F6F3FC"><span style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 24px; font-weight: 800">بيوصّل لكل الشام</span><span style="font-size: 13px; line-height: 20px; color: #6B6480; font-weight: 600">أجرة وحدة لأي منطقة</span></span><span style="font-size: 18px; font-weight: 800; white-space: nowrap">25 ل.س</span></div></sc-if>
+<p style="margin: 0; padding-top: 8px; font-size: 13px; line-height: 21px; color: #6B6480">والاستلام من المحل متاح كمان.</p>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; gap: 10px; align-items: flex-start">
+<span style="flex: none; color: #5B21B6; display: inline-flex; margin-top: 2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 800">سياسة الاستبدال والإرجاع</h2><p style="margin: 0; font-size: 14px; line-height: 23px; color: #6B6480">استبدال خلال ساعة إذا في غلط بالطلب. ما في إرجاع للأكل.</p></div>
+</section>
+</div>
+
+<section style="padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 800">عروض المحل <span style="font-size: 15px; color: #6B6480; font-weight: 600">(4)</span></h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><sc-for list="{{ offers }}" as="it" hint-placeholder-count="4"><dc-import name="OfferCardCompact" href="{{ it.href }}" image="{{ it.image }}" discount="{{ it.discount }}" time-left="{{ it.timeLeft }}" title="{{ it.title }}" shop="{{ it.shop }}" area="{{ it.area }}" price="{{ it.price }}" old-price="{{ it.oldPrice }}" hint-size="100%,284px"></dc-import></sc-for></div>
+</section>
+<div style="position: sticky; bottom: 0; z-index: 5; padding-top: 4px"><dc-import name="CartBar" count="{{ n2 }}" total="550" hint-size="390px,68px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open": {"editor": "boolean", "default": true}, "ratings": {"editor": "int", "min": 0, "max": 500, "default": 38}, "delivery": {"editor": "enum", "options": ["areas", "all"], "default": "areas"}, "$preview": {"width": 390, "height": 1760}}'>
+class Component extends DCLogic {
+renderVals() {
+const open = this.props.open ?? true;
+const ratings = this.props.ratings ?? 38;
+const following = !!(this.state && this.state.follow);
+return { s88: 88, n2: 2, isOpen: open, ratings: ratings, showRating: ratings >= 5,
+stText: open ? 'مفتوح' : 'مغلق، بيفتح الساعة 10', stBg: open ? '#DCFCE7' : '#FEE4E2', stFg: open ? '#166534' : '#B42318', stDot: open ? '#15803D' : '#B42318',
+following: following, notFollowing: !following, fSel: following ? 'true' : 'false',
+follow: () => this.setState({ follow: !following }),
+fBg: following ? '#EDE7F8' : '#5B21B6', fFg: following ? '#3B0F7A' : '#FFFFFF',
+byAreas: (this.props.delivery ?? 'areas') !== 'all', allCity: (this.props.delivery ?? 'areas') === 'all',
+offers: [{"image": "/_blob/6d03b6a12ed712770164afe7e92971ad", "title": "وجبة برغر كلاسيك مع بطاطا ومشروب", "shop": "برغر هاوس", "area": "المالكي", "price": "400 ل.س", "oldPrice": "550 ل.س", "discount": "-27%", "timeLeft": "باقي 5 ساعات"}, {"image": "/_blob/6d03b6a12ed712770164afe7e92971ad", "title": "وجبة برغر دبل لشخصين", "shop": "برغر هاوس", "area": "المالكي", "price": "1,240 ل.س", "oldPrice": "1,700 ل.س", "discount": "-27%", "timeLeft": "باقي ساعتين"}, {"image": "/_blob/8a0b43be3d01ddec59f61c676c376f7c", "title": "مشروب بارد مع أي وجبة", "shop": "برغر هاوس", "area": "المالكي", "price": "75 ل.س", "oldPrice": "125 ل.س", "discount": "-40%", "timeLeft": "باقي يومين"}, {"image": "/_blob/6d03b6a12ed712770164afe7e92971ad", "title": "وجبة عائلية: 4 برغر وبطاطا كبيرة", "shop": "برغر هاوس", "area": "المالكي", "price": "2,100 ل.س", "oldPrice": "2,800 ل.س", "discount": "-25%", "timeLeft": "باقي 3 أيام"}].map((x) => Object.assign({}, x, { href: open ? 'OfferDetails.dc.html' : 'OfferDetailsClosed.dc.html' })) };
+}
+}
+</script>
+</body>
+</html>

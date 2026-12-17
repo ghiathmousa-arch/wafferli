@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شارة الحالة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; background: {{ bg }}; color: {{ fg }}; font-size: 13px; line-height: 1; font-weight: 800; white-space: nowrap; direction: rtl; font-family: Cairo, 'Noto Sans Arabic', Tahoma, sans-serif; color: #1F1235; color: {{ fg }}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ dot }}"></span>{{ label }}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status": {"editor": "enum", "options": ["new", "preparing", "ready", "courier", "delivered", "rejected", "cancelled", "published", "review", "expired", "soldout", "notreceived", "c_waiting", "c_preparing", "c_onway", "c_ready", "c_confirm", "c_delivered", "c_rejected", "c_cancelled", "c_timeout", "c_complaint", "n_warn", "n_violation", "n_suspend", "shop_active"], "default": "new"}, "$preview": {"width": 120, "height": 28}}'>
+class Component extends DCLogic {
+renderVals() {
+const map = {"new": {"l": "جديد", "bg": "#F7931E", "fg": "#1F1235", "dot": "#1F1235"}, "preparing": {"l": "قيد التجهيز", "bg": "#EDE7F8", "fg": "#3B0F7A", "dot": "#5B21B6"}, "ready": {"l": "جاهز", "bg": "#5B21B6", "fg": "#FFFFFF", "dot": "#FFFFFF"}, "courier": {"l": "مع المندوب", "bg": "#FFF1DF", "fg": "#9A4F00", "dot": "#9A4F00"}, "delivered": {"l": "تم التسليم", "bg": "#DCFCE7", "fg": "#166534", "dot": "#15803D"}, "rejected": {"l": "مرفوض", "bg": "#FEE4E2", "fg": "#B42318", "dot": "#B42318"}, "cancelled": {"l": "ملغي", "bg": "#E9E5F1", "fg": "#4F4866", "dot": "#6B6480"}, "published": {"l": "منشور", "bg": "#DCFCE7", "fg": "#166534", "dot": "#15803D"}, "review": {"l": "قيد المراجعة", "bg": "#FFF1DF", "fg": "#9A4F00", "dot": "#9A4F00"}, "expired": {"l": "منتهي", "bg": "#E9E5F1", "fg": "#4F4866", "dot": "#6B6480"}, "soldout": {"l": "نفد مؤقتاً", "bg": "#FEE4E2", "fg": "#B42318", "dot": "#B42318"}, "notreceived": {"l": "ما انستلم", "bg": "#FEE4E2", "fg": "#B42318", "dot": "#B42318"}, "c_waiting": {"l": "بانتظار المحل", "bg": "#FFF1DF", "fg": "#9A4F00", "dot": "#9A4F00"}, "c_preparing": {"l": "عم يتجهّز", "bg": "#EDE7F8", "fg": "#3B0F7A", "dot": "#5B21B6"}, "c_onway": {"l": "بالطريق", "bg": "#5B21B6", "fg": "#FFFFFF", "dot": "#FFFFFF"}, "c_ready": {"l": "جاهز للاستلام", "bg": "#5B21B6", "fg": "#FFFFFF", "dot": "#FFFFFF"}, "c_confirm": {"l": "بانتظار تأكيدك", "bg": "#F7931E", "fg": "#1F1235", "dot": "#1F1235"}, "c_delivered": {"l": "وصل", "bg": "#DCFCE7", "fg": "#166534", "dot": "#15803D"}, "c_rejected": {"l": "المحل رفض الطلب", "bg": "#FEE4E2", "fg": "#B42318", "dot": "#B42318"}, "c_cancelled": {"l": "لغيت الطلب", "bg": "#E9E5F1", "fg": "#4F4866", "dot": "#6B6480"}, "c_timeout": {"l": "انلغى لأنو المحل ما رد", "bg": "#E9E5F1", "fg": "#4F4866", "dot": "#6B6480"}, "c_complaint": {"l": "عليه شكوى", "bg": "#F7931E", "fg": "#1F1235", "dot": "#1F1235"}, "n_warn": {"l": "تنبيه", "bg": "#FEF3C7", "fg": "#854D0E", "dot": "#CA8A04"}, "n_violation": {"l": "مخالفة", "bg": "#F7931E", "fg": "#1F1235", "dot": "#1F1235"}, "n_suspend": {"l": "إيقاف مؤقت", "bg": "#FEE4E2", "fg": "#B42318", "dot": "#B42318"}, "shop_active": {"l": "فعّال", "bg": "#DCFCE7", "fg": "#166534", "dot": "#15803D"}};
+const s = map[this.props.status ?? 'new'] || map.new;
+return { label: s.l, bg: s.bg, fg: s.fg, dot: s.dot };
+}
+}
+</script>
+</body>
+</html>
