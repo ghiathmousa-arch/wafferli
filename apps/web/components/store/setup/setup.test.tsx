@@ -199,7 +199,7 @@ describe("registration", () => {
     answers["/store/settings"] = { status: 500, code: "INTERNAL_ERROR" };
     show(<InviteGate token={token} hasSession={false} />);
     expect((await screen.findByLabelText<HTMLInputElement>("اسم المحل")).value).toBe("برغر هاوس");
-    const submit = () => userEvent.click(screen.getByRole("button", { name: "إرسال الطلب" }));
+    const submit = () => userEvent.click(screen.getByRole("button", { name: "التالي" }));
     await submit();
     expect(screen.getByText("اختار تصنيف محلك", { selector: "p" })).toBeTruthy();
     expect(sent.filter(({ path }) => path === "/auth/register")).toHaveLength(0);
