@@ -1,4 +1,4 @@
-import { isBanned } from "@wafferli/core";
+import { isBanned, isSharedDevice } from "@wafferli/core";
 import { getPrisma, type User } from "@wafferli/db";
 import type {
   AuthTokens,
@@ -178,13 +178,31 @@ export async function changePassword(
   });
 }
 
-/** Remembers which app version runs on which device; push tokens are added later. */
+/**
+ * Remembers which app version runs on which device; push tokens are added later.
+ * Recorded at every sign-up and sign-in. When a device gets a second account,
+ * the admin is alerted: several accounts on one phone are a hint, never a ban.
+ */
 export async function recordDevice(userId: string, client: ClientInfo): Promise<void> {
   if (!client.isApp || !client.hasDeviceId) return;
   const { deviceId, appVersion } = client;
-  await getPrisma().device.upsert({
+  const prisma = getPrisma();
+  const [known, users] = await Promise.all([
+    prisma.device.findUnique({
+      where: { userId_deviceId: { userId, deviceId } },
+      select: { id: true },
+    }),
+    prisma.device.findMany({ where: { deviceId }, select: { userId: true }, take: 20 }),
+  ]);
+  await prisma.device.upsert({
     where: { userId_deviceId: { userId, deviceId } },
     update: { appVersion, lastSeenAt: new Date() },
     create: { userId, deviceId, appVersion, platform: "ANDROID" },
   });
+  const accounts = [...users.map((device) => device.userId), userId];
+  if (!known && isSharedDevice(accounts)) {
+    await alertAdmin(
+      `تنبيه: ${new Set(accounts).size} حسابات على نفس الجهاز. آخر حساب: ${userId}. هاد تنبيه بس، ما في حظر.`,
+    );
+  }
 }

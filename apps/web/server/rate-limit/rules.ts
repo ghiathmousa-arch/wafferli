@@ -26,6 +26,8 @@ export const RATE_LIMITS = {
   changePassword: { name: "change-password", limit: 5, window: 15 * MINUTE },
   createOrder: { name: "create-order", limit: 5, window: HOUR },
   publicIp: { name: "public-ip", limit: 120, window: MINUTE },
+  /** Batches of views and clicks, per device (or IP without one). The app sends one every 30 seconds. */
+  telemetry: { name: "telemetry", limit: 10, window: MINUTE },
   upload: { name: "upload", limit: 30, window: HOUR },
 } as const satisfies Record<string, RateLimitRule>;
 

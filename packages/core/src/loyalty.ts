@@ -49,3 +49,37 @@ export function getNextOrderReward(
   assertInteger(program.everyN, "everyN", 1);
   return countLoyaltyOrders(orders) >= program.everyN - 1 ? program.reward : null;
 }
+
+export interface LoyaltyProgress {
+  everyN: number;
+  reward: LoyaltyReward;
+  /** Successful orders that count towards the next reward. */
+  count: number;
+  /** Which order in the cycle the next one is: 1 ... everyN. */
+  nextOrderNumber: number;
+  /** Orders still to receive before the one that gets the reward; 0 = the next order gets it. */
+  ordersBeforeReward: number;
+  /** The next order gets the reward automatically. */
+  nextOrderRewarded: boolean;
+}
+
+/**
+ * Where a customer stands at one store, for "باقي طلب واحد على خصم 20%" and
+ * "هالطلب رقم 3". Null when the store has no active program.
+ */
+export function getLoyaltyProgress(
+  program: LoyaltyProgram | null,
+  orders: readonly LoyaltyOrder[],
+): LoyaltyProgress | null {
+  if (!program?.active) return null;
+  assertInteger(program.everyN, "everyN", 1);
+  const count = Math.min(countLoyaltyOrders(orders), program.everyN - 1);
+  return {
+    everyN: program.everyN,
+    reward: program.reward,
+    count,
+    nextOrderNumber: count + 1,
+    ordersBeforeReward: program.everyN - 1 - count,
+    nextOrderRewarded: count >= program.everyN - 1,
+  };
+}

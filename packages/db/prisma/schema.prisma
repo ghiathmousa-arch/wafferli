@@ -229,6 +229,7 @@ model Device {
 model Address {
   id           String   @id @default(cuid())
   userId       String
+  label        String? // "البيت", "الشغل"
   areaId       String
   details      String
   landmark     String?
@@ -447,6 +448,7 @@ model Offer {
   analyticsEvents AnalyticsEvent[]
 
   @@index([endsAt, reviewStatus, hidden])
+  @@index([startsAt, reviewStatus, hidden]) // "وصل جديد"
   @@index([brandId])
   @@index([titleNormalized(ops: raw("gin_trgm_ops"))], type: Gin, map: "Offer_titleNormalized_trgm_idx")
 }
