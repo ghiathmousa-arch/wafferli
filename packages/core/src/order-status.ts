@@ -121,7 +121,14 @@ export function checkTransition(request: TransitionRequest): TransitionResult {
   return { ok: true, responsibility: rule.responsibility };
 }
 
-const OPEN_STATUSES: readonly OrderStatus[] = ["NEW", "ACCEPTED", "READY", "OUT_FOR_DELIVERY"];
+/** Still in progress; these count against the customer's open-order limit. */
+export const OPEN_ORDER_STATUSES = [
+  "NEW",
+  "ACCEPTED",
+  "READY",
+  "OUT_FOR_DELIVERY",
+] as const satisfies readonly OrderStatus[];
+const OPEN_STATUSES: readonly OrderStatus[] = OPEN_ORDER_STATUSES;
 const CANCELLED_STATUSES: readonly OrderStatus[] = [
   "REJECTED",
   "CANCELLED_BY_CUSTOMER",

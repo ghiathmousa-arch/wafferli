@@ -514,7 +514,7 @@ model Order {
   deliveredBy       DeliveredBy        @default(STORE)
   courierId         String? // reserved
   orderGroupId      String? // reserved
-  addressSnapshot   Json? // null for PICKUP
+  addressSnapshot   Json? // DELIVERY: OrderAddressSnapshot; PICKUP: { contactPhone }
   notes             String?
   subtotal          Int
   loyaltyDiscount   Int                @default(0)

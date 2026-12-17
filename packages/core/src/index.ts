@@ -9,5 +9,6 @@ export * from "./offer-rules";
 export * from "./open-hours";
 export * from "./order-status";
 export * from "./placement";
+export * from "./quote";
 export * from "./store-setup";
 export * from "./trust";

@@ -95,16 +95,32 @@ describe("requireAuth", () => {
 });
 
 describe("ownership", () => {
-  const rows = [
-    { id: "order-a", customerId: "customer-a" },
-    { id: "order-b", customerId: "customer-b" },
-  ];
+  const orderRow = (id: string, customerId: string) => ({
+    id,
+    customerId,
+    number: 1,
+    status: "NEW",
+    fulfillment: "PICKUP",
+    addressSnapshot: { contactPhone: "0933000000" },
+    notes: null,
+    subtotal: 100,
+    loyaltyDiscount: 0,
+    loyaltyRewardType: null,
+    deliveryFee: 0,
+    total: 100,
+    createdAt: new Date(),
+    brand: { id: "brand-a", name: "محل", logoUrl: null },
+    branch: { phone: "0933000001" },
+    items: [],
+    events: [],
+  });
+  const rows = [orderRow("order-a", "customer-a"), orderRow("order-b", "customer-b")];
 
   it("never lets a customer read another customer's order", async () => {
     db.user.findUnique.mockResolvedValue(account);
     // Behaves like the database: returns a row only when every `where` field matches.
     db.order.findFirst.mockImplementation(async ({ where }: { where: Record<string, string> }) => {
-      const match = (row: Record<string, string>) =>
+      const match = (row: Record<string, unknown>) =>
         Object.entries(where).every(([key, value]) => row[key] === value);
       return rows.find(match) ?? null;
     });
