@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { renderSVG } from "uqr";
 import { Icon } from "@/components/panel/icon";
 import { appRelease } from "@/lib/app-release";
@@ -5,6 +6,21 @@ import { LandingIcon } from "./icons";
 import { AppScreen } from "./parts";
 
 const { apkUrl, sizeMb, updatedAt, version } = appRelease;
+/** Only what is set; nothing at all before the first release. */
+const details = [
+  version ? (
+    <>
+      الإصدار <span dir="ltr">{version}</span>
+    </>
+  ) : null,
+  sizeMb ? (
+    <>
+      <span className="hidden lg:inline">الحجم </span>
+      {sizeMb} ميغابايت
+    </>
+  ) : null,
+  updatedAt ? <>آخر تحديث {updatedAt}</> : null,
+].filter((detail) => detail !== null);
 const qr = `data:image/svg+xml,${encodeURIComponent(renderSVG(apkUrl, { border: 2 }))}`;
 
 export function Hero() {
@@ -46,14 +62,16 @@ export function Hero() {
             </p>
           </div>
         </div>
-        <p className="-mt-1.5 text-center text-[13px] leading-5 font-medium text-ink-muted lg:mt-0 lg:text-start lg:text-sm lg:leading-[22px]">
-          الإصدار <span dir="ltr">{version}</span>
-          <Dot />
-          <span className="hidden lg:inline">الحجم </span>
-          {sizeMb} ميغابايت
-          <Dot />
-          آخر تحديث {updatedAt}
-        </p>
+        {details.length > 0 ? (
+          <p className="-mt-1.5 text-center text-[13px] leading-5 font-medium text-ink-muted lg:mt-0 lg:text-start lg:text-sm lg:leading-[22px]">
+            {details.map((detail, index) => (
+              <Fragment key={index}>
+                {index > 0 ? <Dot /> : null}
+                {detail}
+              </Fragment>
+            ))}
+          </p>
+        ) : null}
       </div>
 
       <div className="relative flex justify-center pt-4 lg:h-[700px] lg:w-[480px] lg:flex-none lg:items-center lg:pt-0">
@@ -103,7 +121,7 @@ export function DownloadBar() {
       >
         <LandingIcon name="download" className="size-5" />
         حمّل التطبيق
-        <span className="font-semibold text-brand-100">· {sizeMb} ميغابايت</span>
+        {sizeMb ? <span className="font-semibold text-brand-100">· {sizeMb} ميغابايت</span> : null}
       </a>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { LOYALTY_EVERY_N, type LoyaltySettings } from "@wafferli/shared";
 import { cn } from "cn";
 import { useId } from "react";
 import { Toggle } from "@/components/panel/controls";
@@ -7,12 +8,19 @@ import { Field, NumberInput } from "@/components/panel/field";
 import { Icon } from "@/components/panel/icon";
 import { MoneyInput } from "@/components/panel/money-input";
 import { formatMoney } from "@/lib/format";
-import type { SetupDraft } from "./draft";
 import { SetupCard } from "./frame";
 
-type Loyalty = SetupDraft["loyalty"];
-const MIN_ORDERS = 2;
-const MAX_ORDERS = 10;
+type Loyalty = LoyaltySettings;
+const { min: MIN_ORDERS, max: MAX_ORDERS } = LOYALTY_EVERY_N;
+
+/** What a store starts from before it saved a program of its own. */
+export const NEW_LOYALTY: Loyalty = {
+  active: false,
+  everyN: 3,
+  rewardType: "PERCENT",
+  percent: 20,
+  maxDiscount: 150,
+};
 
 const REWARDS = [
   { value: "PERCENT", label: "خصم %" },
@@ -20,8 +28,8 @@ const REWARDS = [
 ] as const;
 
 /** What a customer sees one order before the reward. */
-export function LoyaltyPreview({ everyN, reward, percent, maxDiscount }: Loyalty) {
-  const isPercent = reward === "PERCENT";
+export function LoyaltyPreview({ everyN, rewardType, percent, maxDiscount }: Loyalty) {
+  const isPercent = rewardType === "PERCENT";
   const cap = isPercent && maxDiscount ? `الخصم لحد ${formatMoney(maxDiscount)}. ` : "";
   return (
     <div className="flex flex-col gap-3 rounded-[20px] bg-brand-500 p-4 text-white">
@@ -54,13 +62,15 @@ export function LoyaltyPreview({ everyN, reward, percent, maxDiscount }: Loyalty
 export function LoyaltyCard({
   value,
   onChange,
+  errors = {},
 }: {
   value: Loyalty;
   onChange: (value: Loyalty) => void;
+  errors?: Partial<Record<"percent" | "maxDiscount", string>>;
 }) {
   const name = useId();
   const set = (changes: Partial<Loyalty>) => onChange({ ...value, ...changes });
-  const { active, everyN, reward, percent, maxDiscount } = value;
+  const { active, everyN, rewardType, percent, maxDiscount } = value;
   const stepButton =
     "focus-ring inline-flex size-11 items-center justify-center rounded-[12px] bg-white text-brand-500 disabled:opacity-45";
 
@@ -120,24 +130,24 @@ export function LoyaltyCard({
                   key={option.value}
                   className={cn(
                     "focus-ring-within relative inline-flex h-11 flex-1 items-center justify-center rounded-[12px] text-[15px] font-extrabold",
-                    reward === option.value && "bg-brand-500 text-white",
+                    rewardType === option.value && "bg-brand-500 text-white",
                   )}
                 >
                   <input
                     type="radio"
                     className="sr-only"
                     name={name}
-                    checked={reward === option.value}
-                    onChange={() => set({ reward: option.value })}
+                    checked={rewardType === option.value}
+                    onChange={() => set({ rewardType: option.value })}
                   />
                   {option.label}
                 </label>
               ))}
             </div>
           </div>
-          {reward === "PERCENT" ? (
+          {rewardType === "PERCENT" ? (
             <>
-              <Field label="نسبة الخصم">
+              <Field label="نسبة الخصم" error={errors.percent}>
                 <NumberInput
                   value={percent}
                   // Two digits at most, so never above 99.
@@ -149,6 +159,8 @@ export function LoyaltyCard({
               </Field>
               <MoneyInput
                 label="أعلى خصم"
+                placeholder="بلا حد"
+                error={errors.maxDiscount}
                 value={maxDiscount}
                 onValue={(next) => set({ maxDiscount: next })}
               />

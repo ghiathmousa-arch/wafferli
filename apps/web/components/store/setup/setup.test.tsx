@@ -28,6 +28,7 @@ const draft: StoreSettings = {
   reviewNote: null,
   canEditIdentity: true,
   policyText: null,
+  acceptedPayments: ["CASH"],
   address: "المزة، الشارع العام",
   area: { id: "a1", name: "المزة" },
   phone: "0944555210",
@@ -153,14 +154,22 @@ describe("delivery", () => {
 });
 
 describe("policy", () => {
+  const finish = () => userEvent.click(screen.getByRole("button", { name: /خلصنا/ }));
+  const program = {
+    active: true,
+    everyN: 5,
+    rewardType: "PERCENT",
+    percent: 10,
+    maxDiscount: null,
+  } as const;
+
   it("needs a policy, previews the reward and goes back to a missing step", async () => {
     answers["/store/submit"] = {
       status: 409,
       code: "SETUP_INCOMPLETE",
       details: { missingSteps: ["HOURS"] },
     };
-    show(<PolicyStep initialStore={draft} />);
-    const finish = () => userEvent.click(screen.getByRole("button", { name: /خلصنا/ }));
+    show(<PolicyStep initialStore={draft} initialLoyalty={null} />);
     await finish();
     expect(screen.getByRole("alert").textContent).toBe("اكتب سياسة التبديل");
 
@@ -168,12 +177,66 @@ describe("policy", () => {
     expect(screen.getByText("باقي طلب واحد على خصم 20%")).toBeTruthy();
     await userEvent.click(screen.getByRole("radio", { name: "توصيل مجاني" }));
     expect(screen.getByText("باقي طلب واحد على توصيل مجاني")).toBeTruthy();
-    expect(screen.getByText(/محفوظ على هالجهاز بس/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("checkbox", { name: "شام كاش" }));
 
     await userEvent.click(screen.getByRole("button", { name: "لا إرجاع للأكل" }));
     await finish();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/store/setup/1"));
-    expect(sent[0]?.body).toEqual({ policyText: "لا إرجاع للأكل." });
+    expect(sent.map(({ path, method, body }) => [method, path, body])).toEqual([
+      [
+        "PATCH",
+        "/store/settings",
+        { policyText: "لا إرجاع للأكل.", acceptedPayments: ["CASH", "SHAM_CASH"] },
+      ],
+      [
+        "PUT",
+        "/store/loyalty",
+        {
+          active: true,
+          everyN: 3,
+          rewardType: "FREE_DELIVERY",
+          percent: null,
+          maxDiscount: null,
+        },
+      ],
+      ["POST", "/store/submit", undefined],
+    ]);
+  });
+
+  it("starts from what the server has and saves nothing until it is valid", async () => {
+    const saved = {
+      ...draft,
+      policyText: "لا إرجاع للأكل.",
+      acceptedPayments: ["CASH", "MTN_CASH"],
+    };
+    show(<PolicyStep initialStore={saved} initialLoyalty={program} />);
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "إم تي إن كاش" }).checked).toBe(
+      true,
+    );
+    expect(screen.getByText("باقي طلب واحد على خصم 10%")).toBeTruthy();
+
+    await userEvent.clear(screen.getByLabelText("نسبة الخصم"));
+    await finish();
+    expect(screen.getByText("اكتب نسبة الخصم")).toBeTruthy();
+    expect(sent).toHaveLength(0);
+  });
+
+  it("switches a saved program off, even with the percent left empty", async () => {
+    show(
+      <PolicyStep initialStore={{ ...draft, policyText: "لا إرجاع." }} initialLoyalty={program} />,
+    );
+    await userEvent.clear(screen.getByLabelText("نسبة الخصم"));
+    await userEvent.click(screen.getByRole("switch", { name: "مكافأة الزبون الدائم" }));
+    await finish();
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[1]?.body).toEqual({ ...program, active: false, percent: null });
+  });
+
+  it("does not create a program that was never switched on", async () => {
+    show(<PolicyStep initialStore={{ ...draft, policyText: "لا إرجاع." }} initialLoyalty={null} />);
+    await finish();
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent.map(({ path }) => path)).toEqual(["/store/settings", "/store/submit"]);
   });
 });
 
@@ -199,7 +262,7 @@ describe("registration", () => {
     answers["/store/settings"] = { status: 500, code: "INTERNAL_ERROR" };
     show(<InviteGate token={token} hasSession={false} />);
     expect((await screen.findByLabelText<HTMLInputElement>("اسم المحل")).value).toBe("برغر هاوس");
-    const submit = () => userEvent.click(screen.getByRole("button", { name: "إرسال الطلب" }));
+    const submit = () => userEvent.click(screen.getByRole("button", { name: "التالي" }));
     await submit();
     expect(screen.getByText("اختار تصنيف محلك", { selector: "p" })).toBeTruthy();
     expect(sent.filter(({ path }) => path === "/auth/register")).toHaveLength(0);

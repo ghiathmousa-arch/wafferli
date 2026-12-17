@@ -1,5 +1,6 @@
 import {
   getNextOrderReward,
+  toLoyaltyProgram,
   quoteOrder,
   type LoyaltyOrder,
   type QuoteItem,
@@ -15,7 +16,7 @@ import {
 } from "@wafferli/shared";
 import { foundOrThrow } from "@/server/auth/ownership";
 import { loadStoreContexts, toOpenView, type StoreContext } from "@/server/catalog/store-context";
-import { loadLoyaltyOrders, toLoyaltyView, toProgram } from "@/server/customer/loyalty";
+import { loadLoyaltyOrders, toLoyaltyView } from "@/server/customer/loyalty";
 import { invalidField } from "@/server/http/api-error";
 
 type Db = Prisma.TransactionClient | ReturnType<typeof getPrisma>;
@@ -149,7 +150,7 @@ export async function loadCart(
       input.fulfillment === "PICKUP"
         ? { fulfillment: "PICKUP" }
         : { fulfillment: "DELIVERY", areaId: destination.area?.id ?? null },
-    reward: getNextOrderReward(toProgram(program), loyaltyOrders),
+    reward: getNextOrderReward(toLoyaltyProgram(program), loyaltyOrders),
     now,
   });
   return { store, branch, offers, quote, loyaltyOrders, program, destination };

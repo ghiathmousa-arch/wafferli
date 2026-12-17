@@ -26,7 +26,12 @@ export const INVITE_STATUS: Record<AdminInvite["status"], { label: string; tone:
   REVOKED: { label: "ملغى", tone: "red" },
 };
 
-const PAYMENTS: Record<string, string> = { CASH: "كاش" };
+const PAYMENTS: Record<string, string> = {
+  CASH: "كاش",
+  SYRIATEL_CASH: "سيريتل كاش",
+  MTN_CASH: "إم تي إن كاش",
+  SHAM_CASH: "شام كاش",
+};
 export const paymentNames = (codes: string[]) =>
   codes.map((code) => PAYMENTS[code] ?? code).join("، ");
 

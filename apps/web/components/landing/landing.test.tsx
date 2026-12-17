@@ -30,6 +30,19 @@ describe("landing page", () => {
     expect(page.querySelectorAll('a[href="https://example.com/app.apk"]')).toHaveLength(2);
   });
 
+  it("leaves out version, size and date until they are set", async () => {
+    for (const name of ["VERSION", "SIZE_MB", "DATE"]) vi.stubEnv(`NEXT_PUBLIC_APK_${name}`, "");
+    const page = await open();
+    expect(page.textContent).not.toMatch(/الإصدار|ميغابايت|آخر تحديث/);
+    expect(page.querySelectorAll('a[href="https://example.com/app.apk"]')).toHaveLength(2);
+
+    cleanup();
+    vi.stubEnv("NEXT_PUBLIC_APK_VERSION", "2.3.4");
+    const partial = await open();
+    expect(partial.textContent).toContain("الإصدار 2.3.4");
+    expect(partial.textContent).not.toMatch(/ميغابايت|آخر تحديث/);
+  });
+
   it("never shows a file hash or the Google Play question", async () => {
     const page = await open();
     expect(page.textContent).not.toMatch(/SHA|بصمة|Google Play؟/i);

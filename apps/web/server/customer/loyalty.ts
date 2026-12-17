@@ -1,20 +1,8 @@
-import { getLoyaltyProgress, type LoyaltyOrder, type LoyaltyProgram } from "@wafferli/core";
+import { getLoyaltyProgress, toLoyaltyProgram, type LoyaltyOrder } from "@wafferli/core";
 import { getPrisma, type LoyaltyProgram as ProgramRow, type Prisma } from "@wafferli/db";
 import type { LoyaltyProgramView, LoyaltyView } from "@wafferli/shared";
 
 type Db = Prisma.TransactionClient | ReturnType<typeof getPrisma>;
-
-export function toProgram(row: ProgramRow | null): LoyaltyProgram | null {
-  if (!row) return null;
-  return {
-    active: row.active,
-    everyN: row.everyN,
-    reward:
-      row.rewardType === "PERCENT"
-        ? { type: "PERCENT", percent: row.percent ?? 0, maxDiscount: row.maxDiscount }
-        : { type: "FREE_DELIVERY" },
-  };
-}
 
 export function toProgramView(row: ProgramRow | null): LoyaltyProgramView | null {
   if (!row?.active) return null;
@@ -63,7 +51,7 @@ export function toLoyaltyView(
   program: ProgramRow | null,
   orders: readonly LoyaltyOrder[],
 ): LoyaltyView | null {
-  const progress = getLoyaltyProgress(toProgram(program), orders);
+  const progress = getLoyaltyProgress(toLoyaltyProgram(program), orders);
   if (!progress || !program) return null;
   const view = toProgramView(program);
   if (!view) return null;

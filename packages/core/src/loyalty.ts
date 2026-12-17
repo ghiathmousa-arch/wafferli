@@ -17,6 +17,33 @@ export interface LoyaltyProgram {
   reward: LoyaltyReward;
 }
 
+/** A LoyaltyProgram row as stored, flat. */
+export interface StoredLoyaltyProgram {
+  active: boolean;
+  everyN: number;
+  rewardType: LoyaltyReward["type"];
+  percent: number | null;
+  maxDiscount: number | null;
+}
+
+/**
+ * The stored row in the shape the order logic uses. An active PERCENT program
+ * without a percent cannot be saved; if one shows up anyway it gives no reward.
+ */
+export function toLoyaltyProgram(row: StoredLoyaltyProgram | null): LoyaltyProgram | null {
+  if (!row) return null;
+  const { active, everyN } = row;
+  if (row.rewardType === "FREE_DELIVERY")
+    return { active, everyN, reward: { type: "FREE_DELIVERY" } };
+  if (row.percent === null)
+    return { active: false, everyN, reward: { type: "PERCENT", percent: 0, maxDiscount: null } };
+  return {
+    active,
+    everyN,
+    reward: { type: "PERCENT", percent: row.percent, maxDiscount: row.maxDiscount },
+  };
+}
+
 /**
  * Successful orders since the last reward was used. A reward order that was
  * cancelled is ignored, which makes the reward available again.
