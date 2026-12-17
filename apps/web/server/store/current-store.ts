@@ -18,15 +18,21 @@ export interface CurrentStore {
  */
 export async function requireStore(request: NextRequest): Promise<CurrentStore> {
   const auth = await requireAuth(request, ["STORE_OWNER"]);
+  const store = await findStore(auth.userId);
+  if (!store) throw new ApiError("STORE_NOT_SET_UP");
+  if (request.method !== "GET" && !canStoreEdit(store.brand.status)) {
+    throw new ApiError("STORE_NOT_EDITABLE");
+  }
+  return { auth, ...store };
+}
+
+/** Without a role check: for callers that already know who this is. */
+export async function findStore(userId: string): Promise<Omit<CurrentStore, "auth"> | null> {
   const found = await getPrisma().brand.findFirst({
-    where: { deletedAt: null, members: { some: { userId: auth.userId } } },
+    where: { deletedAt: null, members: { some: { userId } } },
     orderBy: { createdAt: "asc" },
     include: { branches: { where: { deletedAt: null }, orderBy: { createdAt: "asc" }, take: 1 } },
   });
   const branch = found?.branches[0];
-  if (!found || !branch) throw new ApiError("STORE_NOT_SET_UP");
-  if (request.method !== "GET" && !canStoreEdit(found.status)) {
-    throw new ApiError("STORE_NOT_EDITABLE");
-  }
-  return { auth, brand: found, branch };
+  return found && branch ? { brand: found, branch } : null;
 }
