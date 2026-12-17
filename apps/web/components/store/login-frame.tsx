@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
 /** The orange price tags around the card. Positions from DashLogin and DashLoginDesktop. */
-function Tag({
+export function Tag({
   size,
   className,
   style,
@@ -32,7 +32,7 @@ function Tag({
   );
 }
 
-function Pattern() {
+export function Pattern() {
   return (
     <svg aria-hidden="true" width="100%" height="100%" className="absolute inset-0 block">
       <defs>

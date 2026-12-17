@@ -52,12 +52,18 @@ export function StoreAvatar({
   );
 }
 
-function TopBar({ store }: { store: StoreSettings }) {
+/** `wide`: also from 1024px, for pages without the sidebar. */
+export function TopBar({ store, wide = false }: { store: StoreSettings; wide?: boolean }) {
   const { toggle, pending } = useOpenSwitch();
   const open = store.openState === "OPEN";
   const now = useNow();
   return (
-    <header className="flex h-[76px] w-full items-center gap-2.5 bg-brand-700 ps-4 pe-3 text-white lg:hidden">
+    <header
+      className={cn(
+        "flex h-[76px] w-full items-center gap-2.5 bg-brand-700 ps-4 pe-3 text-white",
+        !wide && "lg:hidden",
+      )}
+    >
       <StoreAvatar store={store} className="ring-2 ring-white" />
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
         <span className="flex min-w-0 items-center gap-1.5">
