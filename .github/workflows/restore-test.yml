@@ -1,0 +1,57 @@
+name: Restore test
+
+# Restores a backup into an EMPTY Neon branch and prints row counts
+# (TECH-PLAN: monthly restore test). Run by hand.
+#
+# Secrets: RESTORE_DATABASE_URL (direct URL of a new, empty Neon branch),
+#          BACKUP_PASSPHRASE, BACKUP_REPO_TOKEN. Variable: BACKUP_REPO.
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Backup file name in daily/ (empty = newest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/backup
+
+      - name: Install the PostgreSQL 18 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+
+      - name: Clone the backups repo
+        env:
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+          TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          : "${BACKUP_REPO:?Set the BACKUP_REPO variable}"
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${BACKUP_REPO}.git" backups
+
+      - name: Restore and check
+        env:
+          RESTORE_DATABASE_URL: ${{ secrets.RESTORE_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          FILE: ${{ inputs.file }}
+        run: |
+          set -o pipefail
+          if [ -z "$FILE" ]; then FILE="$(ls -1 backups/daily/*.dump.gpg | sort -r | head -1 | xargs basename)"; fi
+          echo "Restoring $FILE"
+          {
+            echo "### Restore test: \`$FILE\`"
+            echo '```'
+            bash scripts/backup/restore.sh "backups/daily/$FILE"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
