@@ -132,3 +132,111 @@ export function getOpenState(input: OpenStateInput): OpenState {
 export function isAcceptingOrders(input: OpenStateInput): boolean {
   return getOpenState(input) === "OPEN";
 }
+
+/**
+ * Start and end of the calendar day in Damascus that contains `now`, as
+ * instants. Damascus keeps one offset all year, so a day is always 24 hours.
+ */
+export function damascusDay(now: Date): { start: Date; end: Date } {
+  const { day, minutes } = toDamascus(now);
+  const wallClock = day * DAY_MINUTES * 60_000 + minutes * 60_000;
+  const offset = wallClock - Math.floor(now.getTime() / 60_000) * 60_000;
+  const start = new Date(day * DAY_MINUTES * 60_000 - offset);
+  return { start, end: new Date(start.getTime() + DAY_MINUTES * 60_000) };
+}
+
+/** Index = weekday, as in BranchHours. */
+export const WEEKDAY_NAMES = [
+  "الأحد",
+  "الاتنين",
+  "التلاتا",
+  "الأربعاء",
+  "الخميس",
+  "الجمعة",
+  "السبت",
+] as const;
+
+/**
+ * "10:00" → "10", "10:30" → "10:30", "23:00" → "11 بالليل". Morning hours have
+ * no suffix, as people say them; the rest of the day says which part it is.
+ */
+export function spokenTime(time: string): string {
+  const total = parseTime(time);
+  const hour = Math.floor(total / 60);
+  const minute = total % 60;
+  const clock = `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""}`;
+  if (hour >= 5 && hour < 12) return clock;
+  if (hour >= 12 && hour < 15) return `${clock} الضهر`;
+  if (hour >= 15 && hour < 18) return `${clock} العصر`;
+  if (hour >= 18 && hour < 21) return `${clock} المسا`;
+  return `${clock} بالليل`;
+}
+
+export interface OpenStatus {
+  state: OpenState;
+  /** Takes orders right now. */
+  isOpen: boolean;
+  /** "مفتوح" or "مغلق" */
+  label: string;
+  /** Only when closed: "بيفتح الساعة 10", "بيفتح بكرا الساعة 10", "بيفتح الخميس الساعة 10". */
+  opensHint: string | null;
+  /** "HH:mm" of the shift that runs now; null when closed or open day and night. */
+  closesAt: string | null;
+  /** "HH:mm" of the next shift that will really open; null when open or unknown. */
+  opensAt: string | null;
+}
+
+/**
+ * The next shift start after `now` at which the store will really be open. A
+ * store switched off by hand skips its other shifts of the same day.
+ */
+function nextRealOpening(
+  input: OpenStateInput,
+): { weekday: number; opensAt: string; daysAhead: number } | null {
+  const today = toDamascus(input.now).day;
+  let from = input.now;
+  for (let tries = 0; tries < 16; tries++) {
+    const next = nextOpening(input.hours, from);
+    if (!next) return null;
+    const { day, minutes } = toDamascus(from);
+    const startDay = day + next.daysAhead;
+    const deltaMinutes = (startDay - day) * DAY_MINUTES + parseTime(next.opensAt) - minutes;
+    const startsAt = new Date((Math.floor(from.getTime() / 60_000) + deltaMinutes) * 60_000);
+    if (getOpenState({ ...input, now: startsAt }) === "OPEN") {
+      return { ...next, daysAhead: startDay - today };
+    }
+    from = startsAt;
+  }
+  return null;
+}
+
+/** What a customer reads next to a store: "مفتوح", or "مغلق" with when it opens. */
+export function openStatus(input: OpenStateInput): OpenStatus {
+  const state = getOpenState(input);
+  if (state === "OPEN") {
+    return {
+      state,
+      isOpen: true,
+      label: "مفتوح",
+      opensHint: null,
+      closesAt: closingTime(input.hours, input.now),
+      opensAt: null,
+    };
+  }
+  const closed = { state, isOpen: false, label: "مغلق", closesAt: null };
+  if (state === "STORE_INACTIVE") return { ...closed, opensHint: null, opensAt: null };
+
+  const next = nextRealOpening(input);
+  if (!next) return { ...closed, opensHint: null, opensAt: null };
+  const when =
+    next.daysAhead === 0
+      ? ""
+      : next.daysAhead === 1
+        ? "بكرا "
+        : `${WEEKDAY_NAMES[next.weekday] ?? ""} `;
+  return {
+    ...closed,
+    opensHint: `بيفتح ${when}الساعة ${spokenTime(next.opensAt)}`,
+    opensAt: next.opensAt,
+  };
+}

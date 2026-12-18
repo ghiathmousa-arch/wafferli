@@ -490,3 +490,5 @@ wafferli/
 | 2026-12-17 | قرار غياث: دخول الأدمن بيضل برقم الموبايل |
 | 2026-12-18 | `Brand.acceptedPayments` بينكتب بـ `PATCH /store/settings`: CASH وSYRIATEL\_CASH وMTN\_CASH وSHAM\_CASH، والكاش دايماً مقبول. `GET/PUT /store/loyalty` بيقرا ويبدّل البرنامج كلّه (everyN من 2 لـ 10، والنسبة من 1 لـ 99 لازمة بس لبرنامج PERCENT شغّال، وmaxDiscount فاضي = بلا حد)، وما في برنامج = `null` |
 | 2026-12-18 | قرار غياث: بصمة SHA-256 للـ APK ما بتنعرض على صفحة الهبوط، بتنحفظ بإعدادات الأدمن بس |
+| 2026-12-18 | مؤقت: حقل جديد `Address.label` ("البيت"، "الشغل") وفهرس `Offer(startsAt, reviewStatus, hidden)` لـ "وصل جديد" (migration `20261218000000_customer_api`، إضافة بس) |
+| 2026-12-18 | مؤقت: مسارات جديدة للزبون: `GET/PATCH /me` (الحساب)، و`GET /me/follows`، و`GET /public/home?category`، و`GET /public/offers?section&store`. والمسارات العامة بتقبل توكن الزبون اختيارياً لتضيف المتابعة والولاء |

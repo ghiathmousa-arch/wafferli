@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   countLoyaltyOrders,
+  getLoyaltyProgress,
   getNextOrderReward,
   type LoyaltyOrder,
   type LoyaltyProgram,
@@ -127,5 +128,55 @@ describe("toLoyaltyProgram", () => {
     const program = toLoyaltyProgram({ ...row, percent: null });
     expect(program?.active).toBe(false);
     expect(getNextOrderReward(program, orders(1, 2, 3))).toBeNull();
+  });
+});
+
+describe("getLoyaltyProgress", () => {
+  const every3: LoyaltyProgram = {
+    active: true,
+    everyN: 3,
+    reward: { type: "PERCENT", percent: 20, maxDiscount: 150 },
+  };
+
+  it("counts towards the reward order", () => {
+    expect(getLoyaltyProgress(every3, [])).toEqual({
+      everyN: 3,
+      reward: every3.reward,
+      count: 0,
+      nextOrderNumber: 1,
+      ordersBeforeReward: 2,
+      nextOrderRewarded: false,
+    });
+    expect(getLoyaltyProgress(every3, orders(1))).toMatchObject({
+      nextOrderNumber: 2,
+      ordersBeforeReward: 1,
+      nextOrderRewarded: false,
+    });
+    expect(getLoyaltyProgress(every3, orders(1, 2))).toMatchObject({
+      nextOrderNumber: 3,
+      ordersBeforeReward: 0,
+      nextOrderRewarded: true,
+    });
+  });
+
+  it("agrees with getNextOrderReward", () => {
+    for (let n = 0; n < 6; n++) {
+      const history = orders(...Array.from({ length: n }, (_, i) => i + 1));
+      expect(getLoyaltyProgress(every3, history)?.nextOrderRewarded).toBe(
+        getNextOrderReward(every3, history) !== null,
+      );
+    }
+  });
+
+  it("never goes past the reward order", () => {
+    expect(getLoyaltyProgress(every3, orders(1, 2, 3, 4))).toMatchObject({
+      count: 2,
+      nextOrderNumber: 3,
+    });
+  });
+
+  it("is null without an active program", () => {
+    expect(getLoyaltyProgress(null, orders(1))).toBeNull();
+    expect(getLoyaltyProgress({ ...every3, active: false }, orders(1))).toBeNull();
   });
 });

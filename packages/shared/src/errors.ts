@@ -27,6 +27,7 @@ export const ERRORS = {
   WRONG_PASSWORD: { status: 400, message: "كلمة السر الحالية غلط" },
   PHONE_TAKEN: { status: 409, message: "هالرقم مسجّل من قبل" },
   INVITE_INVALID: { status: 400, message: "رابط الدعوة غلط أو انتهت مدته" },
+  TOO_MANY_ADDRESSES: { status: 409, message: "وصلت للحد الأعلى للعناوين، احذف عنوان قديم أول" },
 
   // Administration
   NAME_TAKEN: { status: 409, message: "هالاسم موجود من قبل" },

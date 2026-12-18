@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   closingTime,
+  damascusDay,
   getOpenState,
   type DayHours,
   isAcceptingOrders,
   isWithinOpenHours,
   nextOpening,
+  openStatus,
+  spokenTime,
 } from "./open-hours";
 
 // Damascus is UTC+3 all year. 2026-12-13 is a Sunday, so December (13 + n) is weekday n.
@@ -167,5 +170,100 @@ describe("closingTime and nextOpening", () => {
     expect(nextOpening(week("10:00", "23:00", [0, 1, 2, 3, 4, 5, 6]), at("14T12:00"))).toBeNull();
     const mondays = week("10:00", "23:00", [0, 2, 3, 4, 5, 6]);
     expect(nextOpening(mondays, at("14T12:00"))).toMatchObject({ weekday: 1, daysAhead: 7 });
+  });
+});
+
+describe("damascusDay", () => {
+  it("runs from midnight to midnight in Damascus", () => {
+    const { start, end } = damascusDay(at("14T01:30"));
+    expect(start.toISOString()).toBe("2026-12-13T21:00:00.000Z");
+    expect(end.toISOString()).toBe("2026-12-14T21:00:00.000Z");
+    expect(damascusDay(at("14T23:59")).start).toEqual(start);
+    expect(damascusDay(at("15T00:00")).start).toEqual(end);
+  });
+});
+
+describe("spokenTime", () => {
+  it.each([
+    ["10:00", "10"],
+    ["10:30", "10:30"],
+    ["05:00", "5"],
+    ["12:00", "12 الضهر"],
+    ["16:15", "4:15 العصر"],
+    ["19:00", "7 المسا"],
+    ["23:00", "11 بالليل"],
+    ["00:00", "12 بالليل"],
+    ["02:00", "2 بالليل"],
+  ])("%s -> %s", (time, expected) => {
+    expect(spokenTime(time)).toBe(expected);
+  });
+});
+
+describe("openStatus", () => {
+  const status = (
+    hours: DayHours[],
+    now: string,
+    extra: Partial<Parameters<typeof openStatus>[0]> = {},
+  ) => openStatus({ brandStatus: "ACTIVE", hours, manualClosedAt: null, now: at(now), ...extra });
+
+  it("says open, with the closing time", () => {
+    expect(status(week("10:00", "23:00"), "14T12:00")).toEqual({
+      state: "OPEN",
+      isOpen: true,
+      label: "مفتوح",
+      opensHint: null,
+      closesAt: "23:00",
+      opensAt: null,
+    });
+  });
+
+  it("says when it opens later today, tomorrow, or on a named day", () => {
+    expect(status(week("10:00", "23:00"), "14T08:00")).toMatchObject({
+      isOpen: false,
+      label: "مغلق",
+      opensHint: "بيفتح الساعة 10",
+      opensAt: "10:00",
+    });
+    expect(status(week("10:00", "23:00"), "14T23:30").opensHint).toBe("بيفتح بكرا الساعة 10");
+    // Tuesday night; closed Wednesday and Thursday, so the next opening is Friday.
+    expect(status(week("10:00", "23:00", [3, 4]), "16T23:30").opensHint).toBe(
+      "بيفتح الجمعة الساعة 10",
+    );
+  });
+
+  it("after midnight in a late shift, still counts as open", () => {
+    expect(status(week("11:00", "02:00"), "15T01:00")).toMatchObject({
+      isOpen: true,
+      closesAt: "02:00",
+    });
+  });
+
+  it("closed by hand skips the rest of today, even a second shift", () => {
+    const split: DayHours[] = [
+      ...week("09:00", "13:00"),
+      ...[0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        opensAt: "17:00",
+        closesAt: "22:00",
+        isClosed: false,
+      })),
+    ];
+    const result = status(split, "14T10:00", { manualClosedAt: at("14T09:30") });
+    expect(result).toMatchObject({ state: "CLOSED_MANUALLY", opensHint: "بيفتح بكرا الساعة 9" });
+  });
+
+  it("an inactive store is closed without a time", () => {
+    expect(status(week("10:00", "23:00"), "14T12:00", { brandStatus: "INACTIVE" })).toEqual({
+      state: "STORE_INACTIVE",
+      isOpen: false,
+      label: "مغلق",
+      opensHint: null,
+      closesAt: null,
+      opensAt: null,
+    });
+  });
+
+  it("without any working day, closed with no hint", () => {
+    expect(status(week("10:00", "23:00", [0, 1, 2, 3, 4, 5, 6]), "14T12:00").opensHint).toBeNull();
   });
 });
