@@ -170,19 +170,56 @@ describe.skipIf(!databaseUrl)("admin API", () => {
   });
 
   it("filters the invites by status, with the numbers for the tabs", async () => {
-    const before = (await call(summary.GET, { as: admin })).data.invites;
-    const body = { storeName: "تجربة", phone: "0944300711", hours: 24 };
-    const { id } = (await call(invites.POST, { as: admin, body })).data;
-    await call(invites.POST, { as: admin, body });
-    await call(invite.DELETE, { as: admin, method: "DELETE", params: { id } });
-    const after = (await call(summary.GET, { as: admin })).data.invites;
-    expect(after.ACTIVE - before.ACTIVE).toBe(1);
-    expect(after.REVOKED - before.REVOKED).toBe(1);
-    const revoked = await call(invites.GET, {
-      as: admin,
-      query: { status: "REVOKED", limit: "50" },
-    });
-    expect(revoked.data[0].id).toBe(id);
+    const note = `tabs-${world.tag}`;
+    const body = { storeName: "تجربة", phone: "0944300711", hours: 24, note };
+    const first = (await call(invites.POST, { as: admin, body })).data;
+    const second = (await call(invites.POST, { as: admin, body })).data;
+    await call(invite.DELETE, { as: admin, method: "DELETE", params: { id: first.id } });
+
+    // Only this test's invites (the unique note), so parallel test files never count.
+    const mine = async (status: string) => {
+      const ids: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await call(invites.GET, {
+          as: admin,
+          query: { status, limit: "50", ...(cursor ? { cursor } : {}) },
+        });
+        for (const row of page.data as { id: string; note: string | null }[]) {
+          if (row.note === note) ids.push(row.id);
+        }
+        cursor = page.meta.nextCursor ?? undefined;
+      } while (cursor);
+      return ids;
+    };
+    expect(await mine("ACTIVE")).toEqual([second.id]);
+    expect(await mine("REVOKED")).toEqual([first.id]);
+
+    // The tab numbers equal the numbers of the list at that moment. Another test
+    // file may create an invite in between, so poll until both agree.
+    const allInvites = async () => {
+      const counts: Record<string, number> = { ACTIVE: 0, USED: 0, EXPIRED: 0, REVOKED: 0 };
+      let cursor: string | undefined;
+      do {
+        const page = await call(invites.GET, {
+          as: admin,
+          query: { limit: "50", ...(cursor ? { cursor } : {}) },
+        });
+        for (const row of page.data as { status: string }[]) counts[row.status] += 1;
+        cursor = page.meta.nextCursor ?? undefined;
+      } while (cursor);
+      return counts;
+    };
+    await expect
+      .poll(async () => {
+        const [numbers, listed] = await Promise.all([
+          call(summary.GET, { as: admin }),
+          allInvites(),
+        ]);
+        return JSON.stringify(numbers.data.invites) === JSON.stringify(listed);
+      })
+      .toBe(true);
+
     const wrong = { as: admin, body: { ...body, hours: 25 } };
     expect((await call(invites.POST, wrong)).code).toBe("VALIDATION_ERROR");
   });
