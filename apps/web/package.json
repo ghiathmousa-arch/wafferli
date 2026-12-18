@@ -46,7 +46,7 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "eslint-config-next": "16.5.2",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4"
   }
 }
