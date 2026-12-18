@@ -492,3 +492,4 @@ wafferli/
 | 2026-12-18 | قرار غياث: بصمة SHA-256 للـ APK ما بتنعرض على صفحة الهبوط، بتنحفظ بإعدادات الأدمن بس |
 | 2026-12-18 | مؤقت: حقل جديد `Address.label` ("البيت"، "الشغل") وفهرس `Offer(startsAt, reviewStatus, hidden)` لـ "وصل جديد" (migration `20261218000000_customer_api`، إضافة بس) |
 | 2026-12-18 | مؤقت: مسارات جديدة للزبون: `GET/PATCH /me` (الحساب)، و`GET /me/follows`، و`GET /public/home?category`، و`GET /public/offers?section&store`. والمسارات العامة بتقبل توكن الزبون اختيارياً لتضيف المتابعة والولاء |
+| 2026-12-18 | مؤقت: مسارات الطلب للزبون: `POST /me/orders/quote`، و`POST /me/orders` (بـ `Idempotency-Key` و`storeId` و`expectedTotal`)، و`GET /me/orders?tab=current|past`، و`GET /me/orders/{id}`، و`POST /me/orders/{id}/cancel`. بلا migration |

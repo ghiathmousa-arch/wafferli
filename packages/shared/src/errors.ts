@@ -60,6 +60,7 @@ export const ERRORS = {
   DELIVERY_NOT_AVAILABLE: { status: 409, message: "المحل ما بيوصّل، الاستلام من المحل بس" },
   DELIVERY_PAUSED: { status: 409, message: "التوصيل موقّف هلأ" },
   AREA_NOT_COVERED: { status: 409, message: "المحل ما بيوصّل لمنطقتك" },
+  ADDRESS_REQUIRED: { status: 400, message: "اختار عنوان التوصيل" },
 
   // Order status
   TRANSITION_NOT_ALLOWED: { status: 409, message: "ما فيك تغيّر حالة الطلب هيك" },

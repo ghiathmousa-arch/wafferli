@@ -95,42 +95,6 @@ describe("countLoyaltyOrders", () => {
   });
 });
 
-describe("toLoyaltyProgram", () => {
-  const row = {
-    active: true,
-    everyN: 4,
-    rewardType: "PERCENT",
-    percent: 15,
-    maxDiscount: null,
-  } as const;
-
-  it("is null without a program", () => {
-    expect(toLoyaltyProgram(null)).toBeNull();
-  });
-
-  it("maps a percent program, keeping a missing cap as no cap", () => {
-    expect(toLoyaltyProgram(row)).toEqual({
-      active: true,
-      everyN: 4,
-      reward: { type: "PERCENT", percent: 15, maxDiscount: null },
-    });
-  });
-
-  it("maps a free delivery program", () => {
-    expect(toLoyaltyProgram({ ...row, rewardType: "FREE_DELIVERY", percent: null })).toEqual({
-      active: true,
-      everyN: 4,
-      reward: { type: "FREE_DELIVERY" },
-    });
-  });
-
-  it("gives no reward for a percent program without a percent", () => {
-    const program = toLoyaltyProgram({ ...row, percent: null });
-    expect(program?.active).toBe(false);
-    expect(getNextOrderReward(program, orders(1, 2, 3))).toBeNull();
-  });
-});
-
 describe("getLoyaltyProgress", () => {
   const every3: LoyaltyProgram = {
     active: true,
@@ -178,5 +142,41 @@ describe("getLoyaltyProgress", () => {
   it("is null without an active program", () => {
     expect(getLoyaltyProgress(null, orders(1))).toBeNull();
     expect(getLoyaltyProgress({ ...every3, active: false }, orders(1))).toBeNull();
+  });
+});
+
+describe("toLoyaltyProgram", () => {
+  const row = {
+    active: true,
+    everyN: 4,
+    rewardType: "PERCENT",
+    percent: 15,
+    maxDiscount: null,
+  } as const;
+
+  it("is null without a program", () => {
+    expect(toLoyaltyProgram(null)).toBeNull();
+  });
+
+  it("maps a percent program, keeping a missing cap as no cap", () => {
+    expect(toLoyaltyProgram(row)).toEqual({
+      active: true,
+      everyN: 4,
+      reward: { type: "PERCENT", percent: 15, maxDiscount: null },
+    });
+  });
+
+  it("maps a free delivery program", () => {
+    expect(toLoyaltyProgram({ ...row, rewardType: "FREE_DELIVERY", percent: null })).toEqual({
+      active: true,
+      everyN: 4,
+      reward: { type: "FREE_DELIVERY" },
+    });
+  });
+
+  it("gives no reward for a percent program without a percent", () => {
+    const program = toLoyaltyProgram({ ...row, percent: null });
+    expect(program?.active).toBe(false);
+    expect(getNextOrderReward(program, orders(1, 2, 3))).toBeNull();
   });
 });

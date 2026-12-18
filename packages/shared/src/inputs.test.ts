@@ -51,17 +51,19 @@ describe("register and login", () => {
 
 describe("create order", () => {
   const order = {
-    branchId: "b1",
+    storeId: "s1",
     items: [{ offerId: "o1", quantity: 1 }],
     expectedTotal: 400,
   };
 
-  it("needs an address for delivery only", () => {
-    expect(createOrderSchema.safeParse({ ...order, fulfillment: "PICKUP" }).success).toBe(true);
-    expect(createOrderSchema.safeParse({ ...order, fulfillment: "DELIVERY" }).success).toBe(false);
-    expect(
-      createOrderSchema.safeParse({ ...order, fulfillment: "DELIVERY", addressId: "a1" }).success,
-    ).toBe(true);
+  it("needs exactly one address for delivery, and none for pickup", () => {
+    const ok = (input: object) => createOrderSchema.safeParse({ ...order, ...input }).success;
+    const address = { areaId: "a1", details: "شارع الفردوس، بناء 12" };
+    expect(ok({ fulfillment: "PICKUP" })).toBe(true);
+    expect(ok({ fulfillment: "DELIVERY" })).toBe(false);
+    expect(ok({ fulfillment: "DELIVERY", addressId: "a1" })).toBe(true);
+    expect(ok({ fulfillment: "DELIVERY", address })).toBe(true);
+    expect(ok({ fulfillment: "DELIVERY", addressId: "a1", address })).toBe(false);
   });
 
   it.each([0, -1, 1.5, 51])("refuses quantity %s", (quantity) => {
@@ -72,6 +74,11 @@ describe("create order", () => {
   it("limits notes to 300 characters", () => {
     const input = { ...order, fulfillment: "PICKUP", notes: "ا".repeat(301) };
     expect(createOrderSchema.safeParse(input).success).toBe(false);
+  });
+
+  it("normalizes the contact phone", () => {
+    const input = { ...order, fulfillment: "PICKUP", contactPhone: "944 123 456" };
+    expect(createOrderSchema.parse(input)).toMatchObject({ contactPhone: "0944123456" });
   });
 });
 
